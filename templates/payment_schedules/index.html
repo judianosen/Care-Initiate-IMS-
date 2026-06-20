@@ -1,0 +1,64 @@
+{% extends "base.html" %}
+
+{% block title %}Payment Schedules{% endblock %}
+
+{% block content %}
+<div class="container">
+  <div class="d-flex justify-content-between align-items-center mb-3">
+    <div>
+      <h3>Payment Schedules</h3>
+      <small class="text-muted">Select a schedule tab to view or export</small>
+    </div>
+  </div>
+
+  <ul class="nav nav-tabs" id="schedulesTabs" role="tablist">
+    <li class="nav-item"><a class="nav-link active" data-bs-toggle="tab" href="#net" data-schedule="net-salary">Net Salary Schedule</a></li>
+    <li class="nav-item"><a class="nav-link" data-bs-toggle="tab" href="#paye" data-schedule="paye">PAYE Schedule</a></li>
+    <li class="nav-item"><a class="nav-link" data-bs-toggle="tab" href="#pension" data-schedule="pension">Pension Schedule</a></li>
+    <li class="nav-item"><a class="nav-link" data-bs-toggle="tab" href="#nsitf" data-schedule="nsitf">NSITF Schedule</a></li>
+    <li class="nav-item"><a class="nav-link" data-bs-toggle="tab" href="#nhia" data-schedule="nhia">NHIA Schedule</a></li>
+  </ul>
+
+  <div class="tab-content mt-3" id="schedulesContent">
+    <div class="tab-pane fade show active" id="net" role="tabpanel" aria-labelledby="net-tab">
+      <div id="net-container">Loading...</div>
+    </div>
+    <div class="tab-pane fade" id="paye" role="tabpanel">
+      <div id="paye-container">Loading...</div>
+    </div>
+    <div class="tab-pane fade" id="pension" role="tabpanel">
+      <div id="pension-container">Loading...</div>
+    </div>
+    <div class="tab-pane fade" id="nsitf" role="tabpanel">
+      <div id="nsitf-container">Loading...</div>
+    </div>
+    <div class="tab-pane fade" id="nhia" role="tabpanel">
+      <div id="nhia-container">Loading...</div>
+    </div>
+  </div>
+</div>
+
+<script>
+async function loadSchedule(scheduleKey, containerId){
+  const params = new URLSearchParams({});
+  const resp = await fetch(`/payment-schedules/${scheduleKey}?`+params.toString());
+  const html = await resp.text();
+  document.getElementById(containerId).innerHTML = html;
+}
+
+document.addEventListener('DOMContentLoaded', ()=>{
+  // initial load
+  loadSchedule('net-salary','net-container');
+
+  // tab clicks
+  document.querySelectorAll('#schedulesTabs a[data-schedule]').forEach(a=>{
+    a.addEventListener('shown.bs.tab', (e)=>{
+      const schedule = e.target.getAttribute('data-schedule');
+      const pane = e.target.getAttribute('href').substring(1)+"-container";
+      loadSchedule(schedule, pane.replace('-container','-container'));
+    });
+  });
+});
+</script>
+
+{% endblock %}

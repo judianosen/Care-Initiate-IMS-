@@ -1,0 +1,173 @@
+{% extends "base.html" %}
+{% block title %}Create Purchase Order - CARE Initiative{% endblock %}
+
+{% block content %}
+<div class="container-fluid mt-4">
+    <div class="row justify-content-center">
+        <div class="col-lg-10">
+            <div class="card shadow-sm border-0">
+                <div class="card-header bg-primary text-white">
+                    <h4 class="mb-0">Create Purchase Order</h4>
+                </div>
+                <div class="card-body">
+                    {% if error %}
+                    <div class="alert alert-danger alert-dismissible fade show" role="alert">
+                        {{ error|safe }}
+                        <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+                    </div>
+                    {% endif %}
+
+                    <form method="post">
+                        <input type="hidden" name="quotation_id" value="{{ selected_quotation.id if selected_quotation else '' }}">
+                        <div class="row g-3">
+                            <div class="col-md-6">
+                                <label for="procurement_request_id" class="form-label">Approved Procurement Request <span class="text-danger">*</span></label>
+                                <select id="procurement_request_id" name="procurement_request_id" class="form-select" required>
+                                    <option value="">— Select Approved Request —</option>
+                                    {% for req in approved_requests %}
+                                    <option value="{{ req.id }}" {% if selected_request and selected_request.id == req.id %}selected{% endif %}>
+                                        {{ req.title }}{% if req.project %} — {{ req.project }}{% endif %}
+                                    </option>
+                                    {% endfor %}
+                                </select>
+                            </div>
+                            <div class="col-md-6">
+                                <label for="vendor_id" class="form-label">Vendor <span class="text-danger">*</span></label>
+                                <select id="vendor_id" name="vendor_id" class="form-select" required>
+                                    <option value="">— Select Vendor —</option>
+                                    {% for vendor in vendors %}
+                                    <option value="{{ vendor.id }}" {% if form_data.vendor_id and form_data.vendor_id == vendor.id %}selected{% endif %}>{{ vendor.name }}{% if vendor.tin %} — {{ vendor.tin }}{% endif %}</option>
+                                    {% endfor %}
+                                </select>
+                            </div>
+                            <div class="col-md-6">
+                                <label for="quotation_evaluation_id" class="form-label">Approved Quotation Evaluation</label>
+                                <select id="quotation_evaluation_id" name="quotation_evaluation_id" class="form-select">
+                                    <option value="">— Select Approved Evaluation —</option>
+                                    {% for eval in approved_evaluations %}
+                                    <option value="{{ eval.id }}" {% if selected_evaluation and selected_evaluation.id == eval.id %}selected{% endif %}>
+                                        {{ eval.quotation_number }} — {{ eval.vendor_name or 'Unknown vendor' }} — {{ eval.recommended or 'Recommendation not set' }}
+                                    </option>
+                                    {% endfor %}
+                                </select>
+                            </div>
+                            <div class="col-md-6">
+                                <label for="delivery_date" class="form-label">Delivery Date</label>
+                                <input type="date" id="delivery_date" name="delivery_date" class="form-control" value="{{ form_data.delivery_date or '' }}">
+                            </div>
+                            <div class="col-md-6">
+                                <label for="terms" class="form-label">Terms</label>
+                                <input type="text" id="terms" name="terms" class="form-control" value="{{ form_data.terms or 'Standard delivery within 30 days' }}">
+                            </div>
+                            <div class="col-12">
+                                <label for="notes" class="form-label">Notes</label>
+                                <textarea id="notes" name="notes" class="form-control" rows="3">{{ form_data.notes or '' }}</textarea>
+                            </div>
+                        </div>
+
+                        {% if selected_request %}
+                        <div class="mt-4">
+                            <h5>Request Summary</h5>
+                            <div class="card bg-light mb-3">
+                                <div class="card-body">
+                                    <p class="mb-1"><strong>Request:</strong> {{ selected_request.title }}</p>
+                                    <p class="mb-1"><strong>Project:</strong> {{ selected_request.project or '—' }}</p>
+                                    <p class="mb-1"><strong>Status:</strong> {{ selected_request.status }}</p>
+                                    <p class="mb-1"><strong>Estimated Total:</strong> ₦{{ "%.2f"|format(selected_request.total_estimated or 0) }}</p>
+                                </div>
+                            </div>
+
+                            <div class="table-responsive">
+                                <table class="table table-bordered mb-0">
+                                    <thead class="table-light">
+                                        <tr>
+                                            <th>Description</th>
+                                            <th>Quantity</th>
+                                            <th>Unit Cost</th>
+                                            <th>Total Cost</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        {% for item in request_items %}
+                                        <tr>
+                                            <td>{{ item.description }}</td>
+                                            <td>{{ item.quantity }}</td>
+                                            <td>₦{{ "%.2f"|format(item.unit_cost or 0) }}</td>
+                                            <td>₦{{ "%.2f"|format(item.total_cost or 0) }}</td>
+                                        </tr>
+                                        {% else %}
+                                        <tr>
+                                            <td colspan="4" class="text-center">No request items available.</td>
+                                        </tr>
+                                        {% endfor %}
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+                        {% elif selected_quotation %}
+                        <div class="mt-4">
+                            <h5>Quotation Summary</h5>
+                            <div class="card bg-light mb-3">
+                                <div class="card-body">
+                                    <p class="mb-1"><strong>Quotation:</strong> {{ selected_quotation.quotation_number or '—' }}</p>
+                                    <p class="mb-1"><strong>Vendor:</strong> {{ selected_quotation.vendor_name or '—' }}</p>
+                                    <p class="mb-1"><strong>Request:</strong> {{ selected_quotation.request_title or '—' }}</p>
+                                    <p class="mb-1"><strong>Amount:</strong> ₦{{ "%.2f"|format(selected_quotation.total_amount or 0) }}</p>
+                                </div>
+                            </div>
+
+                            <div class="table-responsive">
+                                <table class="table table-bordered mb-0">
+                                    <thead class="table-light">
+                                        <tr>
+                                            <th>Description</th>
+                                            <th>Quantity</th>
+                                            <th>Unit Cost</th>
+                                            <th>Total Cost</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        {% for item in request_items %}
+                                        <tr>
+                                            <td>{{ item.item_description }}</td>
+                                            <td>{{ item.quantity }}</td>
+                                            <td>₦{{ "%.2f"|format(item.unit_cost or 0) }}</td>
+                                            <td>₦{{ "%.2f"|format(item.total_cost or 0) }}</td>
+                                        </tr>
+                                        {% else %}
+                                        <tr>
+                                            <td colspan="4" class="text-center">No quotation items available.</td>
+                                        </tr>
+                                        {% endfor %}
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+                        {% endif %}
+
+                        {% if selected_evaluation %}
+                        <div class="mt-4">
+                            <h5>Evaluation Summary</h5>
+                            <div class="card bg-light mb-3">
+                                <div class="card-body">
+                                    <p class="mb-1"><strong>Quotation:</strong> {{ selected_quotation.quotation_number or '—' }}</p>
+                                    <p class="mb-1"><strong>Vendor:</strong> {{ selected_quotation.vendor_name or '—' }}</p>
+                                    <p class="mb-1"><strong>Evaluation Status:</strong> {{ selected_evaluation.status }}</p>
+                                    <p class="mb-1"><strong>Recommendation:</strong> {{ selected_evaluation.recommended or '—' }}</p>
+                                    <p class="mb-1"><strong>Score:</strong> {{ selected_evaluation.score or '—' }}</p>
+                                    <p class="mb-1"><strong>Comments:</strong> {{ selected_evaluation.comments or 'No comments' }}</p>
+                                </div>
+                            </div>
+                        </div>
+                        {% endif %}
+
+                        <div class="mt-4 text-end">
+                            <button type="submit" class="btn btn-primary btn-lg">Create Purchase Order</button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

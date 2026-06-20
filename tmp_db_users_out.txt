@@ -1,0 +1,15 @@
+🔥 MAIN FILE IS RUNNING 🔥
+Initializing/Verifying database at: C:\Users\Administrator\Desktop\ngo_accounting_v7\ngo.db
+✓ Projects table exists with columns: {'donor', 'end_date', 'is_active', 'start_date', 'code', 'budget', 'project_name', 'sector', 'id'}
+✓ Table 'chart_of_accounts' exists
+✓ Table 'subaccounts' exists
+✓ Table 'transactions' exists
+✓ Table 'budgets' exists
+✓ Table 'expenses' exists
+✓ Table 'projects' exists
+Projects table columns: ['id', 'project_name', 'donor', 'start_date', 'end_date', 'is_active', 'code', 'sector', 'budget']
+✓ Projects table has 'project_name' column
+✓ Projects table READY with all columns
+Columns in transactions: ['id', 'date', 'pv_number', 'reference', 'description', 'type', 'amount', 'month', 'project', 'main_account', 'main_account_code', 'sub_account', 'sub_account_code', 'wht_applied', 'wht_rate', 'wht_amount', 'net_amount', 'vendor_tin', 'vendor_account_name', 'vendor_account_number', 'currency']
+{'id': 10, 'username': 'judianose21@gmail.com', 'password': '$2b$12$R3uPQAAOEvSDSpgQjj/iY.YzdaSn8gwhbWCL5oEyRVth9LdfI6ZJG', 'role': 'hr', 'is_active': 1}
+{'id': 1, 'username': 'admin', 'password': '240be518fabd2724ddb6f04eeb1da5967448d7e831c08c8fa822809f74c720a9', 'role': 'admin', 'is_active': 1}

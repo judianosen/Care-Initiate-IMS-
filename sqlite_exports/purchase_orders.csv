@@ -1,0 +1,8 @@
+id,procurement_request_id,vendor_id,vendor_name,vendor_tin,project,status,delivery_date,total_amount,terms,notes,created_at,updated_at,rfq_id,quotation_id,received_at,quotation_evaluation_id,total_cost,stamp_duty,contract_prepared,regret_letter_generated
+1,1,1,XYZ,12345671234,HEALTH,Received,2026-04-10,6000000.0,Standard delivery within 30 days,The delivery should be a site visitation,2026-04-08 16:47:12,2026-04-29 10:52:45,,,,,0.0,0.0,1,0
+2,1,1,XYZ,12345671234,HEALTH,Received,2026-04-09,6000000.0,Standard delivery within 30 days,This is to purchase an office space,2026-04-08 16:48:19,2026-04-08 16:48:26,,,,,0.0,0.0,0,0
+3,,,Vendor B,,Generator Maintenane,Received,,117500.0,Auto-generated from competitive bid analysis.,Generated from CBA #4,2026-04-28 08:34:52,2026-04-28 15:29:36,,,2026-04-28 15:29:36,,117500.0,881.25,1,1
+4,,,Vendor A,,Draft Analysis,Received,,465000.0,Auto-generated from competitive bid analysis.,Generated from CBA #21,2026-04-28 15:19:58,2026-04-28 15:25:33,,,2026-04-28 15:23:05,,465000.0,3487.5,1,1
+5,,,Vendor B,,Office Maintenance,Received,,229000.0,Auto-generated from competitive bid analysis.,Generated from CBA #22,2026-04-28 15:43:07,2026-04-28 15:44:02,,,2026-04-28 15:44:02,,229000.0,1717.5,1,1
+6,,,Vendor C,,Office Maintenance,Received,,350000.0,Auto-generated from competitive bid analysis.,Generated from CBA #33,2026-04-29 11:13:27,2026-04-29 11:30:36,,,2026-04-29 11:13:31,,350000.0,2625.0,1,1
+7,,,Vendor A,,Draft Analysis,Issued,,40000.0,Auto-generated from competitive bid analysis.,Generated from CBA #34,2026-05-25 15:21:34,2026-05-25 15:22:44,,,,,40000.0,300.0,1,1

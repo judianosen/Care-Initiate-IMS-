@@ -1,0 +1,247 @@
+{% extends "base.html" %}
+{% block title %}Transactions - CARE Initiative{% endblock %}
+
+{% block content %}
+<div class="container-fluid mt-4">
+
+    <!-- HEADER -->
+    <div class="d-flex justify-content-between align-items-center mb-4 flex-wrap gap-2">
+        <h2 class="mb-0">📊 Transaction List</h2>
+        <div class="d-flex gap-2">
+            <a href="/add-transaction" class="btn btn-primary">
+                <i class="bi bi-plus-lg"></i> Add Transaction
+            </a>
+            <a href="/export" class="btn btn-outline-secondary">
+                <i class="bi bi-download"></i> Export CSV
+            </a>
+        </div>
+    </div>
+
+    <!-- MESSAGES -->
+    {% if success_msg %}
+    <div class="alert alert-success alert-dismissible fade show" role="alert">
+        {% if success_msg == 'created' %}Transaction added successfully!{% endif %}
+        {% if success_msg == 'updated' %}Transaction updated successfully!{% endif %}
+        {% if success_msg == 'deleted' %}Transaction deleted successfully!{% endif %}
+        <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+    </div>
+    {% endif %}
+
+    {% if error_msg %}
+    <div class="alert alert-danger alert-dismissible fade show" role="alert">
+        {{ error_msg }}
+        <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+    </div>
+    {% endif %}
+
+    {% if transactions|length == 0 %}
+        <div class="alert alert-info text-center py-4">
+            No transactions recorded yet.
+        </div>
+    {% else %}
+
+    <!-- SEARCH + FILTERS -->
+    <div class="row row-cols-1 row-cols-md-5 g-3 mb-3 align-items-end">
+        <div class="col">
+            <label class="form-label">From</label>
+            <input type="date" class="form-control" id="dateFrom" name="date_from" value="{{ date_from }}">
+        </div>
+        <div class="col">
+            <label class="form-label">To</label>
+            <input type="date" class="form-control" id="dateTo" name="date_to" value="{{ date_to }}">
+        </div>
+        <div class="col">
+            <label class="form-label">Project</label>
+            <select class="form-select" id="projectFilter">
+                <option value="">— All Projects —</option>
+                {% for p in projects %}
+                <option value="{{ p.project_name | lower }}" {% if selected_project | lower == p.project_name | lower %}selected{% endif %}>
+                    {{ p.project_name }}
+                </option>
+                {% endfor %}
+            </select>
+        </div>
+        <div class="col">
+            <label class="form-label">Vendor</label>
+            <select class="form-select" id="vendorFilter">
+                <option value="">— Filter by Vendor —</option>
+                {% for v in vendors %}
+                <option value="{{ v.name | lower }}" {% if selected_vendor | lower == v.name | lower %}selected{% endif %}>
+                    {{ v.name }}{% if v.tin %} — {{ v.tin }}{% endif %}
+                </option>
+                {% endfor %}
+            </select>
+        </div>
+        <div class="col">
+            <label class="form-label">Search</label>
+            <input type="text" class="form-control" id="searchInput"
+                   placeholder="Search description, PV, account...">
+        </div>
+    </div>
+
+    <div class="row mb-3">
+        <div class="col-12 text-end">
+            <strong>Gross: ₦<span id="totalGross">0.00</span></strong>
+            <span class="mx-3">|</span>
+            <strong>Net: ₦<span id="totalNet">0.00</span></strong>
+        </div>
+    </div>
+
+    <!-- TABLE -->
+    <div class="card shadow-sm border-0">
+        <div class="card-body p-0">
+            <div class="table-responsive">
+                <table class="table table-hover table-striped align-middle mb-0 small" id="transactionTable">
+                    <thead class="table-dark text-nowrap">
+                        <tr>
+                            <th>#</th>
+                            <th>Date</th>
+                            <th>Month</th>
+                            <th>PV Number</th>
+                            <th>Vendor TIN</th>
+                            <th>Vendor Account</th>
+                            <th>Description</th>
+                            <th>Main Account Code</th>
+                            <th>Sub Account Code</th>
+                            <th>Account</th>
+                            <th>Project</th>
+                            <th>Type</th>
+                            <th class="text-end">Amount (COMAR)</th>
+                            <th class="text-end">WHT Rate</th>
+                            <th class="text-end">WHT Amount (COMAR)</th>
+                            <th class="text-end">Net Amount (COMAR)</th>
+                            <th class="text-center">Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for t in transactions %}
+                        <tr data-type="{{ t.type }}" data-date="{{ t.date or '' }}" data-project="{{ (t.project or '') | lower }}" data-vendor="{{ (t.vendor_account_name or '') | lower }}">
+                            <td>{{ t.id }}</td>
+                            <td class="text-nowrap">{{ t.date }}</td>
+                            <td>
+                                {% set months = ['', 'Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'] %}
+                                {% if t.month %}{{ months[t.month] }}{% else %}—{% endif %}
+                            </td>
+                            <td class="text-nowrap">
+                                {% if t.pv_number %}
+                                    <a href="/payment-voucher-content/{{ t.id }}" class="btn btn-sm btn-outline-primary" target="_blank" title="Print PV">
+                                        {{ t.pv_number }}
+                                    </a>
+                                {% else %}
+                                    —
+                                {% endif %}
+                            </td>
+                            <td>{{ t.vendor_tin or '—' }}</td>
+                            <td>
+                                {% if t.vendor_account_name or t.vendor_account_number %}
+                                    {{ t.vendor_account_name or '—' }}
+                                    {% if t.vendor_account_number %}
+                                        <br><small class="text-muted">{{ t.vendor_account_number }}</small>
+                                    {% endif %}
+                                {% else %}
+                                    —
+                                {% endif %}
+                            </td>
+                            <td>{{ t.description }}</td>
+                            <td>{{ t.main_account_code or '—' }}</td>
+                            <td>{{ t.sub_account_code or '—' }}</td>
+                            <td>{{ t.account_name }}</td>
+                            <td>{{ t.project or '—' }}</td>
+                            <td>
+                                <span class="badge {% if t.type == 'Income' %}bg-success{% else %}bg-danger{% endif %}">
+                                    {{ t.type }}
+                                </span>
+                            </td>
+                            <td class="text-end amount-gross">{{ "{:,.2f}".format(t.amount) }}</td>
+                            <td class="text-end">{{ (t.wht_rate * 100)|round(2) }}%</td>
+                            <td class="text-end">{{ "{:,.2f}".format(t.wht_amount) }}</td>
+                            <td class="text-end fw-bold amount-net">{{ "{:,.2f}".format(t.net_amount) }}</td>
+                            <td class="text-center">
+                                <a href="/edit-transaction/{{ t.id }}" class="btn btn-sm btn-warning">Edit</a>
+                                <form method="post" action="/delete-transaction/{{ t.id }}" style="display:inline;" onsubmit="return confirm('Delete this transaction?');">
+                                    <button type="submit" class="btn btn-sm btn-danger">Delete</button>
+                                </form>
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    {% endif %}
+
+</div>
+
+<!-- JavaScript: Search + Dynamic Totals -->
+<script>
+document.addEventListener('DOMContentLoaded', () => {
+    const searchInput = document.getElementById('searchInput');
+    const vendorFilter = document.getElementById('vendorFilter');
+    const projectFilter = document.getElementById('projectFilter');
+    const dateFromInput = document.getElementById('dateFrom');
+    const dateToInput = document.getElementById('dateTo');
+    const rows = document.querySelectorAll('#transactionTable tbody tr');
+
+    function calculateTotals() {
+        let gross = 0, net = 0;
+        document.querySelectorAll('#transactionTable tbody tr:not([style*="display: none"])')
+            .forEach(row => {
+                const g = parseFloat(row.querySelector('.amount-gross')?.innerText.replace(/[^0-9.-]+/g, '')) || 0;
+                const n = parseFloat(row.querySelector('.amount-net')?.innerText.replace(/[^0-9.-]+/g, '')) || 0;
+                gross += g;
+                net += n;
+            });
+        document.getElementById('totalGross').innerText = gross.toLocaleString('en-NG', {
+            minimumFractionDigits: 2, maximumFractionDigits: 2
+        });
+        document.getElementById('totalNet').innerText = net.toLocaleString('en-NG', {
+            minimumFractionDigits: 2, maximumFractionDigits: 2
+        });
+    }
+
+    function filterRows() {
+        const query = searchInput?.value.toLowerCase().trim() || '';
+        const vendorValue = vendorFilter?.value.toLowerCase().trim() || '';
+        const projectValue = projectFilter?.value.toLowerCase().trim() || '';
+        const fromValue = dateFromInput?.value || '';
+        const toValue = dateToInput?.value || '';
+
+        rows.forEach(row => {
+            const text = row.innerText.toLowerCase();
+            const rowDate = row.dataset.date || '';
+            const rowProject = row.dataset.project || '';
+            const rowVendor = row.dataset.vendor || '';
+            const matchesText = text.includes(query);
+            const matchesVendor = !vendorValue || rowVendor.includes(vendorValue);
+            const matchesProject = !projectValue || rowProject === projectValue;
+            const matchesFrom = !fromValue || rowDate >= fromValue;
+            const matchesTo = !toValue || rowDate <= toValue;
+
+            row.style.display = matchesText && matchesVendor && matchesProject && matchesFrom && matchesTo ? '' : 'none';
+        });
+        calculateTotals();
+    }
+
+    if (searchInput) {
+        searchInput.addEventListener('input', filterRows);
+    }
+    if (vendorFilter) {
+        vendorFilter.addEventListener('change', filterRows);
+    }
+    if (projectFilter) {
+        projectFilter.addEventListener('change', filterRows);
+    }
+    if (dateFromInput) {
+        dateFromInput.addEventListener('change', filterRows);
+    }
+    if (dateToInput) {
+        dateToInput.addEventListener('change', filterRows);
+    }
+
+    filterRows();
+});
+</script>
+
+{% endblock %}

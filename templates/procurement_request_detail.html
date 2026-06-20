@@ -1,0 +1,234 @@
+{% extends "base.html" %}
+{% block title %}Procurement Request Details - CARE Initiative{% endblock %}
+
+{% block content %}
+<div class="container-fluid mt-4">
+    <div class="row mb-4">
+        <div class="col-md-8">
+            <h2><i class="bi bi-file-earmark-text"></i> Procurement Request</h2>
+            <p class="text-muted">Request details and approval actions.</p>
+        </div>
+        <div class="col-md-4 text-end">
+            <a href="/procurement/requests/{{ procurement_request.id }}/print" target="_blank" class="btn btn-primary btn-lg me-2"><i class="bi bi-printer"></i> Print</a>
+            <a href="/procurement/requests" class="btn btn-outline-secondary btn-lg"><i class="bi bi-arrow-left"></i> Back to Requests</a>
+        </div>
+    </div>
+
+    <div class="row">
+        <div class="col-lg-8">
+            {% if invitations_sent %}
+            <div class="alert alert-success">
+                Invitations have been generated for this request. {% if rfq_count %}<strong>{{ rfq_count }}</strong> RFQs created{% endif %}{% if emailed_count %}, <strong>{{ emailed_count }}</strong> vendors emailed{% endif %}.
+                {% if current_user and (current_user.role == 'admin' or current_user.role == 'procurement' or current_user.role == 'supervisor') %}
+                <form method="post" action="/procurement/requests/{{ procurement_request.id }}/resend-invitations" style="display:inline; margin-left:12px;">
+                    <button type="submit" class="btn btn-sm btn-outline-primary">Resend Invitations</button>
+                </form>
+                {% endif %}
+            </div>
+            {% endif %}
+            {% set success_msg = request.query_params.get('success') %}
+            {% set submitted_flag = request.query_params.get('submitted') %}
+            {% if success_msg %}
+            <div class="alert alert-success alert-dismissible fade show" role="alert">
+                {{ success_msg }}
+                <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+            </div>
+            {% elif submitted_flag %}
+            <div class="alert alert-success alert-dismissible fade show" role="alert">
+                Your request has been sent to Finance for review and will appear in the Finance Approval Inbox.
+                <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+            </div>
+            {% endif %}
+
+            {% set error_id = request.query_params.get('error_id') %}
+            {% if error_id %}
+            <div class="alert alert-danger">
+                <strong>Internal error:</strong> An unexpected error occurred. Reference ID: <code>{{ error_id }}</code>.
+                You can view the server log <a href="/logs/error-{{ error_id }}.log" target="_blank">here</a> (if available).
+            </div>
+            {% endif %}
+            <div class="card shadow-sm border-0 mb-4">
+                <div class="card-body">
+                    {% set submitted = request.query_params.get('submitted') or (procurement_request.status and procurement_request.status.lower() in ['pending','pending finance','submitted']) %}
+                    <h5>{{ procurement_request.title }}</h5>
+                    {# Procurement Officer signature block (show name and date if signed) #}
+                    {% set po_signature = None %}
+                    {% for a in approvals %}
+                        {% if a.stage == 'procurement_officer' and (a.action == 'Signed' or (a.status and a.status == 'Signed')) %}
+                            {% set po_signature = a %}
+                        {% endif %}
+                    {% endfor %}
+                    {% if po_signature %}
+                    <div class="mt-2 mb-3">
+                        <div class="border rounded p-2 bg-light">
+                            <div><strong>Procurement Officer:</strong> {{ po_signature.user_name or po_signature.approver_role or procurement_request.requested_by }}</div>
+                            <div class="small text-muted">Signed on: {{ po_signature.action_date or po_signature.created_at }}</div>
+                        </div>
+                    </div>
+                    {% else %}
+                    <div class="mt-2 mb-3">
+                        <div class="border rounded p-2 bg-light text-muted">
+                            <div><strong>Procurement Officer:</strong> {{ procurement_request.requested_by or 'Not signed' }}</div>
+                            <div class="small">Signature pending</div>
+                        </div>
+                    </div>
+                    {% endif %}
+                    <p class="mb-1"><strong>Department:</strong> {{ procurement_request.department or '—' }}</p>
+                    <p class="mb-1"><strong>Project:</strong> {{ procurement_request.project or '—' }}</p>
+                    <p class="mb-1"><strong>Budget Account:</strong> {{ procurement_request.main_account_code or '—' }}{% if procurement_request.main_account_name %} — {{ procurement_request.main_account_name }}{% endif %}</p>
+                    <p class="mb-1"><strong>Sub Account:</strong> {{ procurement_request.sub_account_code or '—' }}{% if procurement_request.sub_account_name %} — {{ procurement_request.sub_account_name }}{% endif %}</p>
+                    <p class="mb-1"><strong>Requested By:</strong> {{ procurement_request.requested_by or '—' }}</p>
+                    <p class="mb-1"><strong>Procurement Mode:</strong> {{ procurement_request.procurement_method or 'RFQ' }}</p>
+                    <p class="mb-1"><strong>Status:</strong> {{ procurement_request.status or 'Draft' }}</p>
+                    {# Estimated total removed: requests now only record unit and quantity #}
+                    <p><strong>Notes:</strong><br>{{ procurement_request.notes or 'No notes provided.' }}</p>
+                </div>
+            </div>
+
+            {% if current_user and current_user.role in ['finance manager','finance'] and (procurement_request.status and procurement_request.status.lower().startswith('pending finance')) %}
+            <div class="card shadow-sm border-0 mb-4">
+                <div class="card-header bg-light">
+                    <h5 class="mb-0">Finance Review</h5>
+                </div>
+                <div class="card-body">
+                    <form method="post" action="/procurement/requests/{{ procurement_request.id }}/finance-review">
+                        <div class="mb-3">
+                            <label class="form-label">Finance Comments</label>
+                            <textarea name="comments" class="form-control" rows="4"></textarea>
+                        </div>
+                        <div class="d-flex gap-2">
+                            <button name="action" value="forward" class="btn btn-success">Review and Forward to Executive Director</button>
+                            <button name="action" value="reject" class="btn btn-danger">Reject</button>
+                            <button name="action" value="save" class="btn btn-outline-secondary">Save Review</button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+            {% endif %}
+
+            {% if current_user and current_user.role == 'executive director' and (procurement_request.status and procurement_request.status.lower().startswith('pending executive director')) %}
+            <div class="card shadow-sm border-0 mb-4">
+                <div class="card-header bg-light">
+                    <h5 class="mb-0">Executive Director Approval</h5>
+                </div>
+                <div class="card-body">
+                    <form method="post" action="/procurement/requests/{{ procurement_request.id }}/ed-action">
+                        <div class="mb-3">
+                            <label class="form-label">Director Comments</label>
+                            <textarea name="comments" class="form-control" rows="4"></textarea>
+                        </div>
+                        <div class="d-flex gap-2">
+                            <button name="action" value="approve" class="btn btn-success">Approve</button>
+                            <button name="action" value="reject" class="btn btn-danger">Reject</button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+            {% endif %}
+
+            <div class="card shadow-sm border-0 mb-4">
+                <div class="card-header bg-light">
+                    <h5 class="mb-0">Requested Items</h5>
+                </div>
+                <div class="table-responsive">
+                    <table class="table table-bordered mb-0">
+                        <thead class="table-light">
+                            <tr>
+                                <th>Description</th>
+                                    <th>Quantity</th>
+                                    <th>Unit</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for item in items %}
+                            <tr>
+                                <td>{{ item.description }}</td>
+                                <td>{{ item.quantity }}</td>
+                                <td>{{ item.quantity }}</td>
+                                <td>{{ item.unit if item.unit is defined else '—' }}</td>
+                            </tr>
+                            {% else %}
+                            <tr>
+                                <td colspan="4" class="text-center">No items found.</td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+            <div class="card shadow-sm border-0 mb-4">
+                <div class="card-header bg-light">
+                    <h5 class="mb-0">Approval History</h5>
+                </div>
+                <div class="card-body">
+                    {% if approvals %}
+                    <div class="list-group">
+                        {% for approval in approvals %}
+                        <div class="list-group-item">
+                            <div class="d-flex justify-content-between align-items-center mb-2">
+                                <div>
+                                    <strong>{{ approval.approver_role or 'Approver' }}</strong>
+                                    <span class="text-muted">• {{ approval.created_at }}</span>
+                                </div>
+                                <span class="badge bg-{{ 'success' if approval.status == 'Approved' else 'danger' if approval.status == 'Rejected' else 'secondary' }}">{{ approval.status }}</span>
+                            </div>
+                            <p class="mb-0">{{ approval.comments or 'No comments provided.' }}</p>
+                        </div>
+                        {% endfor %}
+                    </div>
+                    {% else %}
+                    <p class="text-muted mb-0">No approval history yet.</p>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+
+        <div class="col-lg-4">
+            <div class="card shadow-sm border-0 mb-4">
+                <div class="card-header bg-light">
+                    <h5 class="mb-0">Actions</h5>
+                </div>
+                <div class="card-body">
+                    {% if related_purchase_order %}
+                    <a href="/procurement/purchase-orders/{{ related_purchase_order.id }}" class="btn btn-info w-100 mb-2"><i class="bi bi-receipt"></i> View Related Purchase Order</a>
+                    <a href="/procurement/grn/{{ related_purchase_order.id }}" class="btn btn-success w-100 mb-2"><i class="bi bi-box-seam"></i> Goods Received Note</a>
+                    {% endif %}
+                    {% if not submitted %}
+                    <div class="mb-3">
+                        <form action="/procurement/requests/{{ procurement_request.id }}/submit" method="POST" class="mb-2">
+                            <button type="submit" class="btn btn-primary w-100"><i class="bi bi-send"></i> Request</button>
+                        </form>
+                        <form action="/procurement/requests/{{ procurement_request.id }}/save" method="POST">
+                            <button type="submit" class="btn btn-outline-secondary w-100"><i class="bi bi-save"></i> Save</button>
+                        </form>
+                    </div>
+                    {% else %}
+                    <div class="mb-3">
+                        <p class="small text-muted mb-2">This request has been submitted. Details remain visible for review.</p>
+                        <form>
+                            <button type="button" class="btn btn-secondary w-100" disabled style="filter: blur(0.5px);">Request (submitted)</button>
+                        </form>
+                        <form action="/procurement/requests/{{ procurement_request.id }}/save" method="POST" class="mt-2">
+                            <button type="submit" class="btn btn-outline-primary w-100"><i class="bi bi-send-check"></i> Save to Finance Inbox</button>
+                        </form>
+                    </div>
+                    {% endif %}
+                    {% if can_approve %}
+                    <div class="mb-3">
+                        <p class="small text-muted mb-2">Next step: <strong>{{ next_action_status }}</strong></p>
+                        <form action="/procurement/requests/{{ procurement_request.id }}/approve" method="POST" class="mb-2">
+                            <button type="submit" class="btn btn-success w-100"><i class="bi bi-check2-circle"></i> Approve</button>
+                        </form>
+                        <form action="/procurement/requests/{{ procurement_request.id }}/reject" method="POST">
+                            <button type="submit" class="btn btn-danger w-100"><i class="bi bi-x-circle"></i> Reject</button>
+                        </form>
+                    </div>
+                    {% endif %}
+                    <a href="/procurement/competitive-bid-analysis" class="btn btn-primary w-100"><i class="bi bi-bar-chart-line"></i> Go to Bid Analysis</a>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

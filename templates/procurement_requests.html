@@ -1,0 +1,93 @@
+{% extends "base.html" %}
+{% block title %}Procurement Requests - CARE Initiative{% endblock %}
+
+{% block content %}
+<div class="container-fluid mt-4">
+    <div class="row mb-4">
+        <div class="col-md-8">
+            <h2><i class="bi bi-journal-text"></i> Procurement Requests</h2>
+            <p class="text-muted">Create, submit and approve procurement requests for your NGO programs.</p>
+        </div>
+        <div class="col-md-4 text-end">
+            <a href="/procurement/requests/add" class="btn btn-success btn-lg"><i class="bi bi-plus-circle"></i> New Request</a>
+        </div>
+    </div>
+
+    {% if success_msg %}
+    <div class="alert alert-success alert-dismissible fade show" role="alert">
+        {{ success_msg }}
+        <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+    </div>
+    {% endif %}
+
+    <div class="card shadow-sm border-0">
+        <div class="table-responsive">
+            <table class="table table-hover mb-0">
+                <thead class="table-light">
+                    <tr>
+                        <th>Title</th>
+                        <th>Department</th>
+                        <th>Project</th>
+                        <th>Requested By</th>
+                        <th>Status</th>
+                        <th>Estimated Cost</th>
+                        <th>Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for req in requests %}
+                    <tr>
+                        <td><a href="/procurement/requests/{{ req.id }}">{{ req.title }}</a></td>
+                        <td>{{ req.department or '—' }}</td>
+                        <td>{{ req.project or '—' }}</td>
+                        <td>{{ req.requested_by or '—' }}</td>
+                        <td>
+                            {% if req.status == 'Approved' %}
+                                <span class="badge bg-success">Approved</span>
+                            {% elif req.status == 'Rejected' %}
+                                <span class="badge bg-danger">Rejected</span>
+                            {% elif req.status == 'Pending' or req.status == 'Submitted' %}
+                                <span class="badge bg-warning text-dark">{{ req.status }}</span>
+                            {% elif req.status in ['Supervisor Approved', 'Procurement Officer Approved'] %}
+                                <span class="badge bg-info text-dark">{{ req.status }}</span>
+                            {% elif req.status == 'Finance Approved' %}
+                                <span class="badge bg-primary">Finance Approved</span>
+                            {% else %}
+                                <span class="badge bg-secondary">{{ req.status or 'Draft' }}</span>
+                            {% endif %}
+                        </td>
+                        <td>{{ format_currency(req.total_estimated or 0) }}</td>
+                        <td>
+                            <div class="btn-group btn-group-sm" role="group">
+                                <a href="/procurement/requests/{{ req.id }}" class="btn btn-info" title="View"><i class="bi bi-eye"></i></a>
+                                {% if req.status == 'Draft' %}
+                                <form action="/procurement/requests/{{ req.id }}/submit" method="POST" class="d-inline">
+                                    <button type="submit" class="btn btn-primary" title="Submit">Submit</button>
+                                </form>
+                                {% elif req.can_approve %}
+                                <form action="/procurement/requests/{{ req.id }}/approve" method="POST" class="d-inline">
+                                    <button type="submit" class="btn btn-success" title="Approve">Approve</button>
+                                </form>
+                                <form action="/procurement/requests/{{ req.id }}/reject" method="POST" class="d-inline">
+                                    <button type="submit" class="btn btn-danger" title="Reject">Reject</button>
+                                </form>
+                                {% elif req.status == 'Approved' %}
+                                <a href="/procurement/purchase-orders/add?procurement_request_id={{ req.id }}" class="btn btn-outline-primary" title="Create PO">Create PO</a>
+                                {% endif %}
+                            </div>
+                            {% if req.can_approve and req.next_action_status %}
+                            <div class="mt-1"><small class="text-muted">Next: {{ req.next_action_status }}</small></div>
+                            {% endif %}
+                        </td>
+                    </tr>
+                    {% else %}
+                    <tr>
+                        <td colspan="7" class="text-center py-4">No procurement requests available.</td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+{% endblock %}

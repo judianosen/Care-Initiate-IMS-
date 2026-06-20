@@ -1,0 +1,756 @@
+{% extends "base.html" %}
+{% block title %}Competitive Bid Analysis - CARE Initiative{% endblock %}
+
+{% block content %}
+<style>
+    @media print {
+        @page {
+            size: landscape;
+            margin: 0.75in;
+        }
+        body {
+            margin: 0;
+            padding: 0;
+            font-family: 'Times New Roman', serif;
+            font-size: 12pt;
+            line-height: 1.4;
+        }
+        .container-fluid {
+            width: 100%;
+            margin: 0;
+            padding: 0;
+        }
+        .no-print {
+            display: none !important;
+        }
+        .print-logo {
+            display: block !important;
+            text-align: center;
+            margin-bottom: 1.5rem;
+            border-bottom: 2px solid #333;
+            padding-bottom: 1rem;
+        }
+        .print-logo img {
+            max-height: 1.2in;
+            width: auto;
+            margin-bottom: 0.5rem;
+        }
+        .print-logo h3 {
+            font-size: 18pt;
+            font-weight: bold;
+            margin-bottom: 0.25rem;
+            color: #333;
+        }
+        .print-logo p {
+            font-size: 10pt;
+            color: #666;
+            margin: 0;
+        }
+        .card {
+            break-inside: avoid;
+            page-break-inside: avoid;
+            border: 1px solid #ccc !important;
+            box-shadow: none !important;
+        }
+        .card-header {
+            background-color: #f8f9fa !important;
+            border-bottom: 1px solid #ccc !important;
+            font-weight: bold;
+        }
+        .table-responsive {
+            break-inside: avoid;
+            page-break-inside: avoid;
+        }
+        .table {
+            font-size: 10pt;
+            margin-bottom: 1rem;
+        }
+        .table th {
+            background-color: #f8f9fa !important;
+            border: 1px solid #ccc !important;
+            font-weight: bold;
+            padding: 0.5rem;
+            text-align: center;
+        }
+        .table td {
+            border: 1px solid #ccc !important;
+            padding: 0.4rem;
+            vertical-align: middle;
+        }
+        .table .form-control {
+            border: none !important;
+            background: transparent !important;
+            font-size: 10pt;
+            padding: 0.2rem;
+        }
+        .alert {
+            border: 1px solid #ddd !important;
+            background-color: #f9f9f9 !important;
+            color: #333 !important;
+        }
+        .btn {
+            display: none !important;
+        }
+        h2, h3, h4, h5, h6 {
+            color: #333 !important;
+            font-weight: bold;
+        }
+        .text-muted {
+            color: #666 !important;
+        }
+        .border-success {
+            border-color: #28a745 !important;
+        }
+        .bg-success {
+            background-color: #28a745 !important;
+            color: white !important;
+        }
+        .input-group {
+            border: 1px solid #ccc;
+            border-radius: 0.25rem;
+            margin-bottom: 0.5rem;
+        }
+        .form-control-plaintext {
+            padding: 0.5rem;
+            font-size: 11pt;
+            font-weight: bold;
+        }
+        /* Signature section styling for print */
+        .card-header h6 {
+            font-size: 12pt;
+            margin-bottom: 0.5rem;
+        }
+        .card-body .row .col-md-6 {
+            margin-bottom: 1rem;
+        }
+        .card-body .row .col-md-6 .form-label {
+            font-weight: bold;
+            font-size: 10pt;
+            margin-bottom: 0.25rem;
+        }
+        /* Hide form elements and show only data */
+        input[type="text"], input[type="number"], input[type="date"] {
+            border: none !important;
+            background: transparent !important;
+            box-shadow: none !important;
+        }
+        /* Ensure table headers are properly styled */
+        .table-dark th {
+            background-color: #343a40 !important;
+            color: white !important;
+            border-color: #454d55 !important;
+        }
+        .table-light th {
+            background-color: #f8f9fa !important;
+            color: #333 !important;
+        }
+        /* Page footer with page numbers */
+        @page {
+            @bottom-right {
+                content: "Page " counter(page);
+                font-size: 9pt;
+                color: #666;
+            }
+        }
+    }
+</style>
+<div class="container-fluid mt-4">
+    <div class="row mb-4">
+        <div class="col-md-8">
+            <h2><i class="bi bi-bar-chart-line"></i> Competitive Bid Analysis</h2>
+            <p class="text-muted">Build and compare competing vendor prices with an expandable bid matrix.</p>
+        </div>
+        <div class="col-md-4 text-end">
+            <a href="/procurement" class="btn btn-outline-secondary btn-lg"><i class="bi bi-arrow-left"></i> Back to Procurement</a>
+        </div>
+    </div>
+
+    <div class="row mb-4">
+        <div class="col-md-12">
+            <!-- Navigation Tabs -->
+            <ul class="nav nav-tabs" id="cbaTabs" role="tablist">
+                <li class="nav-item" role="presentation">
+                    <button class="nav-link active" id="edit-tab" data-bs-toggle="tab" data-bs-target="#edit-panel" type="button" role="tab" aria-controls="edit-panel" aria-selected="true">
+                        <i class="bi bi-pencil"></i> Edit Analysis
+                    </button>
+                </li>
+                <li class="nav-item" role="presentation">
+                    <button class="nav-link" id="share-tab" data-bs-toggle="tab" data-bs-target="#share-panel" type="button" role="tab" aria-controls="share-panel" aria-selected="false">
+                        <i class="bi bi-share"></i> Share with Stakeholders
+                    </button>
+                </li>
+            </ul>
+
+            <div class="tab-content mt-4" id="cbaTabsContent">
+                <!-- Edit Panel -->
+                <div class="tab-pane fade show active" id="edit-panel" role="tabpanel" aria-labelledby="edit-tab">
+                    {% if cba_data %}
+                    <div class="alert alert-info mb-4">
+                        <div class="row align-items-center">
+                            <div class="col-md-8">
+                                <h6 class="mb-2">Shareable Link</h6>
+                                <p class="mb-0">Share this link with donors, partners, and witnesses to view the bidding process:</p>
+                                <code class="d-block mt-2">{{ request.url_for('procurement_cba_view_only', cba_id=cba_data.id) }}</code>
+                            </div>
+                            <div class="col-md-4 text-md-end">
+                                <button class="btn btn-sm btn-primary" onclick="navigator.clipboard.writeText('{{ request.url_for('procurement_cba_view_only', cba_id=cba_data.id) }}'); alert('Link copied to clipboard!')"><i class="bi bi-clipboard"></i> Copy Link</button>
+                                <a href="{{ request.url_for('procurement_cba_view_only', cba_id=cba_data.id) }}" target="_blank" class="btn btn-sm btn-outline-info ms-2"><i class="bi bi-eye"></i> Open View</a>
+                            </div>
+                        </div>
+                    </div>
+                    {% else %}
+                    <div class="alert alert-warning mb-4 no-print">
+                        <h6 class="mb-1"><i class="bi bi-info-circle"></i> Create a New Analysis</h6>
+                        <p class="mb-0">Fill in the details below and save to generate a shareable link for donors and partners to view the bidding process in real-time.</p>
+                    </div>
+                    {% endif %}
+
+    <div class="card shadow-sm border-0 mb-4">
+        <div class="card-body">
+            <!-- Print Logo Section -->
+            <div class="print-logo">
+                <img src="/uromi.png" alt="UROMI NGO Logo" style="max-height: 120px; width: auto; margin-bottom: 0.5rem;">
+                <h3 class="mb-1">Competitive Bid Analysis Report</h3>
+                <p class="text-muted mb-0">UROMI NGO Procurement System</p>
+                {% if cba_data %}
+                <div style="margin-top: 1rem; font-size: 11pt; text-align: left;">
+                    <strong>Analysis ID:</strong> {{ cba_data.id }}<br>
+                    <strong>Date:</strong> {{ cba_data.analysis_date or 'N/A' }}<br>
+                    <strong>Title:</strong> {{ cba_data.title or 'Untitled Analysis' }}
+                </div>
+                {% endif %}
+            </div>
+
+            <form method="post" id="bidAnalysisForm">
+                {% if cba_data %}
+                <input type="hidden" name="cba_id" value="{{ cba_data.id }}">
+                {% endif %}
+                <input type="hidden" id="vendor_count" name="vendor_count" value="{{ vendor_names|length }}">
+                <input type="hidden" id="form_action" name="action" value="save">
+
+                <div class="row g-3 mb-4">
+                    <div class="col-md-6">
+                        <label class="form-label">Analysis Title</label>
+                        <input type="text" name="analysis_title" class="form-control" placeholder="Competitive Bid Analysis for Office Supplies" value="{{ cba_data.title if cba_data else '' }}">
+                    </div>
+                    <div class="col-md-6">
+                        <label class="form-label">Date</label>
+                        <input type="date" name="analysis_date" class="form-control" value="{{ cba_data.analysis_date if cba_data else '' }}">
+                    </div>
+                </div>
+
+                <!-- Attendees A Section -->
+                <div class="card mb-4">
+                    <div class="card-header">
+                        <h6 class="mb-0">Active Attendees (Committee Members)</h6>
+                        <small class="text-muted">These 5 attendees will participate in vendor rating and their names will be printed on the analysis.</small>
+                    </div>
+                    <div class="card-body">
+                        <div class="row g-3">
+                            {% for i in range(5) %}
+                            <div class="col-md-6">
+                                <label class="form-label">Attendee {{ i+1 }}</label>
+                                <input type="text" name="attendee_a_{{ i+1 }}" class="form-control" 
+                                       placeholder="Full Name" 
+                                       value="{{ attendees_a[i].attendee_name if attendees_a and i < attendees_a|length else '' }}">
+                            </div>
+                            {% endfor %}
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Attendees B Section -->
+                {% if attendees_b %}
+                <div class="card mb-4">
+                    <div class="card-header">
+                        <h6 class="mb-0">Observer Attendees</h6>
+                        <small class="text-muted">Users who have logged their attendance as observers.</small>
+                    </div>
+                    <div class="card-body">
+                        <div class="row">
+                            {% for attendee in attendees_b %}
+                            <div class="col-md-4 mb-2">
+                                <div class="border rounded p-2">
+                                    <strong>{{ attendee.user_name }}</strong><br>
+                                    <small class="text-muted">Logged: {{ attendee.attendance_logged_at }}</small>
+                                </div>
+                            </div>
+                            {% endfor %}
+                        </div>
+                    </div>
+                </div>
+                {% endif %}
+
+                <div class="d-flex gap-2 mb-3 flex-wrap">
+                    <button type="button" id="addItem" class="btn btn-primary btn-sm"><i class="bi bi-plus-lg"></i> Add Item</button>
+                    <button type="button" id="removeItem" class="btn btn-outline-danger btn-sm"><i class="bi bi-dash-lg"></i> Remove Item</button>
+                    <button type="button" id="addVendor" class="btn btn-info btn-sm"><i class="bi bi-person-plus"></i> Add Vendor</button>
+                    <button type="button" id="removeVendor" class="btn btn-outline-secondary btn-sm"><i class="bi bi-person-dash"></i> Remove Vendor</button>
+                </div>
+
+                <div class="table-responsive">
+                    <table class="table table-bordered table-hover align-middle" id="bid-table">
+                        <thead class="table-dark">
+                            <tr id="vendor-header"></tr>
+                            <tr id="column-header"></tr>
+                        </thead>
+                        <tbody id="bid-body">
+                            {% for item in items %}
+                            <tr>
+                                <td><input type="text" name="item_description" class="form-control form-control-sm" placeholder="Item description" value="{{ item.description | default('') }}"></td>
+                                <td><input type="text" name="item_currency" class="form-control form-control-sm" placeholder="NGN" value="{{ item.currency | default('') }}"></td>
+                                <td><input type="text" name="item_unit" class="form-control form-control-sm" placeholder="Piece" value="{{ item.unit | default('') }}"></td>
+                                <td><input type="number" name="item_quantity" class="form-control form-control-sm" min="0" step="1" value="{{ item.quantity | default('1') }}"></td>
+                                {% for vendor_index in range(vendor_names|length) %}
+                                <td><input type="number" name="vendor_{{ vendor_index + 1 }}_unit_price" class="form-control form-control-sm vendor-unit" min="0" step="0.01" value="{{ item.vendor_prices[vendor_index] | default('0.00') }}"></td>
+                                <td><input type="number" name="vendor_{{ vendor_index + 1 }}_total_price" class="form-control form-control-sm vendor-total" readonly value="{{ item.vendor_totals[vendor_index] | default('0.00') }}"></td>
+                                {% endfor %}
+                                <td><button type="button" class="btn btn-sm btn-outline-danger delete-row"><i class="bi bi-x-lg"></i></button></td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+
+                <!-- Auto Ranking Section -->
+                {% if cba_data and cba_data.winner_vendor_name %}
+                <div class="card mt-4">
+                    <div class="card-header bg-success text-white">
+                        <h6 class="mb-0"><i class="bi bi-trophy"></i> Auto-Ranking Results</h6>
+                    </div>
+                    <div class="card-body">
+                        <div class="alert alert-success">
+                            <h5>🏆 Winner: {{ cba_data.winner_vendor_name or 'Unknown Vendor' }}</h5>
+                            <p class="mb-0">Total Bid Amount: {{ cba_data.winner_total | format_currency }}</p>
+                        </div>
+                    </div>
+                </div>
+                {% endif %}
+
+                <!-- Signatories Section -->
+                <div class="card mt-4">
+                    <div class="card-header">
+                        <h6 class="mb-0">Approval Signatories</h6>
+                        <small class="text-muted">Sign to confirm that the competitive bid review is complete and procurement may proceed.</small>
+                    </div>
+                    <div class="card-body">
+                        <div class="row g-3">
+                            <div class="col-md-6">
+                                <label class="form-label">Procurement Officer</label>
+                                <div class="input-group shadow-sm rounded bg-white">
+                                    <input type="text" class="form-control form-control-plaintext fw-semibold" readonly value="{{ cba_data.procurement_signature if cba_data and cba_data.procurement_signature else 'Pending' }}">
+                                    <button type="submit" class="btn btn-outline-primary" onclick="setAction('sign_procurement')" 
+                                            {% if cba_data and cba_data.procurement_signature %}disabled{% endif %}>
+                                        Sign
+                                    </button>
+                                </div>
+                                {% if cba_data and cba_data.procurement_signed_at %}
+                                <small class="text-muted">Signed on {{ cba_data.procurement_signed_at }}</small>
+                                {% endif %}
+                            </div>
+                            <div class="col-md-6">
+                                <label class="form-label">Finance Officer</label>
+                                <div class="input-group shadow-sm rounded bg-white">
+                                    <input type="text" class="form-control form-control-plaintext fw-semibold" readonly value="{{ cba_data.finance_signature if cba_data and cba_data.finance_signature else 'Pending' }}">
+                                    <button type="submit" class="btn btn-outline-primary" onclick="setAction('sign_finance')" 
+                                            {% if cba_data and cba_data.finance_signature %}disabled{% endif %}>
+                                        Sign
+                                    </button>
+                                </div>
+                                {% if cba_data and cba_data.finance_signed_at %}
+                                <small class="text-muted">Signed on {{ cba_data.finance_signed_at }}</small>
+                                {% endif %}
+                            </div>
+                            <div class="col-md-6">
+                                <label class="form-label">Head of Programs</label>
+                                <div class="input-group shadow-sm rounded bg-white">
+                                    <input type="text" class="form-control form-control-plaintext fw-semibold" readonly value="{{ cba_data.head_program_signature if cba_data and cba_data.head_program_signature else 'Pending' }}">
+                                    <button type="submit" class="btn btn-outline-primary" onclick="setAction('sign_head_program')" 
+                                            {% if cba_data and cba_data.head_program_signature %}disabled{% endif %}>
+                                        Sign
+                                    </button>
+                                </div>
+                                {% if cba_data and cba_data.head_program_signed_at %}
+                                <small class="text-muted">Signed on {{ cba_data.head_program_signed_at }}</small>
+                                {% endif %}
+                            </div>
+                            <div class="col-md-6">
+                                <label class="form-label">Executive Director</label>
+                                <div class="input-group shadow-sm rounded bg-white">
+                                    <input type="text" class="form-control form-control-plaintext fw-semibold" readonly value="{{ cba_data.executive_director_signature if cba_data and cba_data.executive_director_signature else 'Pending' }}">
+                                    <button type="submit" class="btn btn-outline-primary" onclick="setAction('sign_executive_director')" 
+                                            {% if cba_data and cba_data.executive_director_signature %}disabled{% endif %}>
+                                        Sign
+                                    </button>
+                                </div>
+                                {% if cba_data and cba_data.executive_director_signed_at %}
+                                <small class="text-muted">Signed on {{ cba_data.executive_director_signed_at }}</small>
+                                {% endif %}
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                {% if cba_data and cba_data.cba_purchase_order_id %}
+                <div class="card mt-4 border-success shadow-sm">
+                    <div class="card-header bg-success text-white">
+                        <h6 class="mb-0">Generated Procurement Documents</h6>
+                    </div>
+                    <div class="card-body">
+                        <p class="mb-3">The competitive bid analysis has been saved and automatically generated a purchase order, a contract draft, and a regret letter.</p>
+                        <div class="d-flex flex-wrap gap-2">
+                            <a href="/procurement/purchase-orders/{{ cba_data.cba_purchase_order_id }}" class="btn btn-outline-success">View Purchase Order</a>
+                            <a href="/procurement/cba/{{ cba_data.id }}/contract" class="btn btn-outline-primary">View Contract</a>
+                            <a href="/procurement/cba/{{ cba_data.id }}/regret-letter" class="btn btn-outline-warning">View Regret Letter</a>
+                        </div>
+                    </div>
+                </div>
+                {% endif %}
+
+                <div class="text-end mt-3">
+                    <button type="submit" class="btn btn-success btn-lg no-print" onclick="setAction('save')"><i class="bi bi-check2-circle"></i> Save and Proceed</button>
+                    <button type="button" class="btn btn-secondary btn-lg" onclick="window.print()" title="Print in landscape for best results"><i class="bi bi-printer"></i> Print Report</button>
+                </div>
+
+                {% if submitted and submission %}
+                <div class="card shadow-sm border-0 mt-4">
+                    <div class="card-body">
+                        <div class="d-flex flex-column flex-md-row justify-content-between align-items-start gap-3 mb-4">
+                            <div>
+                                <h5 class="mb-1">Submitted Competitive Bid Summary</h5>
+                                <p class="text-muted mb-0">Review the completed analysis and send it through approval.</p>
+                            </div>
+                            <div class="text-md-end">
+                                <div><strong>Title:</strong> {{ submission.analysis_title or 'Untitled Analysis' }}</div>
+                                <div><strong>Date:</strong> {{ submission.analysis_date or 'N/A' }}</div>
+                            </div>
+                        </div>
+                        <div class="table-responsive">
+                            <table class="table table-bordered">
+                                <thead class="table-light">
+                                    <tr>
+                                        <th>Item</th>
+                                        <th>Currency</th>
+                                        <th>Unit</th>
+                                        <th>Quantity</th>
+                                        {% for vendor_name in submission.vendor_names %}
+                                        <th colspan="2" class="text-center">{{ vendor_name }}</th>
+                                        {% endfor %}
+                                    </tr>
+                                    <tr>
+                                        <th colspan="4"></th>
+                                        {% for vendor_name in submission.vendor_names %}
+                                        <th>Unit Price</th>
+                                        <th>Total Price</th>
+                                        {% endfor %}
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    {% for item in submission.bid_items %}
+                                    <tr>
+                                        <td>{{ item.description }}</td>
+                                        <td>{{ item.currency }}</td>
+                                        <td>{{ item.unit }}</td>
+                                        <td>{{ item.quantity }}</td>
+                                        {% for price in item.vendor_prices %}
+                                        <td>{{ price }}</td>
+                                        <td>{{ item.vendor_totals[loop.index0] }}</td>
+                                        {% endfor %}
+                                    </tr>
+                                    {% endfor %}
+                                </tbody>
+                            </table>
+                        </div>
+
+                        <div class="mt-4">
+                            {% if approved %}
+                            <div class="alert alert-success border-0">
+                                <h6 class="mb-2">Executive Director Approval Received</h6>
+                                <p class="mb-0">This analysis is approved and ready for printing and purchase order preparation.</p>
+                            </div>
+                            <div class="d-flex flex-wrap gap-2">
+                                <button type="button" class="btn btn-secondary" onclick="window.print()"><i class="bi bi-printer"></i> Print Approved Report</button>
+                                <a href="/procurement/purchase-orders/add" class="btn btn-primary"><i class="bi bi-file-earmark-text"></i> Prepare Purchase Order</a>
+                            </div>
+                            {% else %}
+                            <div class="alert alert-warning border-0">
+                                <h6 class="mb-2">Ready for Executive Director Approval</h6>
+                                <p class="mb-0">Once approved, a printable post-approval summary and purchase order action will be available.</p>
+                            </div>
+                            <button type="submit" class="btn btn-outline-primary" onclick="setAction('approve')"><i class="bi bi-check2-square"></i> Approve as Executive Director</button>
+                            {% endif %}
+                        </div>
+                    </div>
+                </div>
+                {% endif %}
+            </form>
+                </div>
+
+                <!-- Share Panel -->
+                <div class="tab-pane fade" id="share-panel" role="tabpanel" aria-labelledby="share-tab">
+                    <div class="card border-primary">
+                        <div class="card-header bg-primary text-white">
+                            <h5 class="mb-0"><i class="bi bi-share"></i> Share Competitive Bid Analysis</h5>
+                        </div>
+                        <div class="card-body">
+                            <div class="row">
+                                <div class="col-md-8">
+                                    <h6>Stakeholder View Link</h6>
+                                    <p class="text-muted">Share this link with donors, partners, and other stakeholders to provide transparent access to the bidding process. The link opens a read-only view that updates in real-time.</p>
+                                    
+                                    <div class="input-group mb-3">
+                                        <input type="text" class="form-control" id="shareable-link" readonly 
+                                               value="{{ request.url_for('procurement_cba_view_only', cba_id=cba_data.id) if cba_data else 'Save the analysis first to generate a shareable link' }}">
+                                        <button class="btn btn-primary" type="button" id="copy-link-btn" {% if not cba_data %}disabled{% endif %}>
+                                            <i class="bi bi-clipboard"></i> Copy Link
+                                        </button>
+                                    </div>
+
+                                    <div class="alert alert-info">
+                                        <h6><i class="bi bi-info-circle"></i> What stakeholders will see:</h6>
+                                        <ul class="mb-0">
+                                            <li>Real-time bidding data and vendor comparisons</li>
+                                            <li>Committee member attendance and signatures</li>
+                                            <li>Automatic winner selection results</li>
+                                            <li>Professional printable reports</li>
+                                            <li><strong>No editing capabilities</strong> - completely read-only</li>
+                                        </ul>
+                                    </div>
+                                </div>
+                                <div class="col-md-4">
+                                    <div class="card bg-light">
+                                        <div class="card-body text-center">
+                                            <i class="bi bi-eye display-4 text-primary mb-3"></i>
+                                            <h6>Live View Preview</h6>
+                                            <p class="small text-muted mb-3">Click below to see how stakeholders will view the bidding process</p>
+                                            <a href="{{ request.url_for('procurement_cba_view_only', cba_id=cba_data.id) if cba_data else '#' }}" 
+                                               target="_blank" class="btn btn-outline-primary" {% if not cba_data %}disabled{% endif %}>
+                                                <i class="bi bi-eye"></i> Open Stakeholder View
+                                            </a>
+                                        </div>
+                                    </div>
+
+                                    <div class="mt-3">
+                                        <h6>Quick Actions</h6>
+                                        <div class="d-grid gap-2">
+                                            <button class="btn btn-sm btn-outline-secondary" onclick="window.print()">
+                                                <i class="bi bi-printer"></i> Print Report
+                                            </button>
+                                            <button class="btn btn-sm btn-outline-info" onclick="shareViaEmail()">
+                                                <i class="bi bi-envelope"></i> Share via Email
+                                            </button>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+<script>
+    const vendorNames = {{ vendor_names_json | safe }};
+    const bidBody = document.getElementById('bid-body');
+    const vendorCountInput = document.getElementById('vendor_count');
+    const vendorHeader = document.getElementById('vendor-header');
+    const columnHeader = document.getElementById('column-header');
+
+    // Log attendance for observers
+    {% if cba_data %}
+    fetch('/procurement/cba/log-attendance', {
+        method: 'POST',
+        headers: {
+            'Content-Type': 'application/x-www-form-urlencoded',
+        },
+        body: 'cba_id={{ cba_data.id }}'
+    }).catch(err => console.log('Attendance logging failed:', err));
+    {% endif %}
+
+    function renderHeaders() {
+        const vendorCount = parseInt(vendorCountInput.value, 10);
+        vendorHeader.innerHTML = '';
+        columnHeader.innerHTML = '';
+
+        const labels = ['Description', 'Currency', 'Unit', 'Qty'];
+        labels.forEach(label => {
+            const th = document.createElement('th');
+            th.rowSpan = 2;
+            th.textContent = label;
+            vendorHeader.appendChild(th);
+        });
+
+        for (let i = 0; i < vendorCount; i++) {
+            const vendorName = vendorNames[i] || 'Vendor ' + (i + 1);
+            const th = document.createElement('th');
+            th.colSpan = 2;
+            th.className = 'text-center';
+            th.innerHTML = '<input type="text" class="form-control form-control-sm text-center" name="vendor_name_' + (i+1) + '" value="' + vendorName + '" placeholder="Vendor ' + (i+1) + '">';
+            vendorHeader.appendChild(th);
+        }
+
+        for (let i = 0; i < 4; i++) {
+            columnHeader.appendChild(document.createElement('th'));
+        }
+
+        for (let i = 0; i < vendorCount; i++) {
+            const unitTh = document.createElement('th');
+            unitTh.textContent = 'Unit Price';
+            const totalTh = document.createElement('th');
+            totalTh.textContent = 'Total Price';
+            columnHeader.appendChild(unitTh);
+            columnHeader.appendChild(totalTh);
+        }
+    }
+
+    function createRow(initialValues = {}) {
+        const row = document.createElement('tr');
+        const vendorCount = parseInt(vendorCountInput.value, 10);
+
+        row.innerHTML = '' +
+            '<td><input type="text" name="item_description" class="form-control form-control-sm" placeholder="Item description" value="' + (initialValues.description || '') + '"></td>' +
+            '<td><input type="text" name="item_currency" class="form-control form-control-sm" placeholder="NGN" value="' + (initialValues.currency || '') + '"></td>' +
+            '<td><input type="text" name="item_unit" class="form-control form-control-sm" placeholder="Piece" value="' + (initialValues.unit || '') + '"></td>' +
+            '<td><input type="number" name="item_quantity" class="form-control form-control-sm" min="0" step="1" value="' + (initialValues.quantity || 1) + '"></td>';
+
+        for (let i = 0; i < vendorCount; i++) {
+            const vendorPrice = (initialValues.vendor_prices && initialValues.vendor_prices[i]) || '0.00';
+            const vendorTotal = (initialValues.vendor_totals && initialValues.vendor_totals[i]) || '0.00';
+
+            const priceCell = document.createElement('td');
+            priceCell.innerHTML = '<input type="number" name="vendor_' + (i+1) + '_unit_price" class="form-control form-control-sm vendor-unit" min="0" step="0.01" value="' + vendorPrice + '">';
+            row.appendChild(priceCell);
+            const totalCell = document.createElement('td');
+            totalCell.innerHTML = '<input type="number" name="vendor_' + (i+1) + '_total_price" class="form-control form-control-sm vendor-total" readonly value="' + vendorTotal + '">';
+            row.appendChild(totalCell);
+        }
+
+        const deleteCell = document.createElement('td');
+        deleteCell.innerHTML = '<button type="button" class="btn btn-sm btn-outline-danger delete-row"><i class="bi bi-x-lg"></i></button>';
+        row.appendChild(deleteCell);
+
+        row.querySelectorAll('.vendor-unit, [name="item_quantity"]').forEach(input => {
+            input.addEventListener('input', () => updateTotals(row));
+        });
+        deleteCell.querySelector('.delete-row').addEventListener('click', () => {
+            if (bidBody.rows.length > 1) {
+                row.remove();
+            }
+        });
+
+        return row;
+    }
+
+    function addItem() {
+        bidBody.appendChild(createRow());
+    }
+
+    function removeItem() {
+        if (bidBody.rows.length > 1) {
+            bidBody.deleteRow(-1);
+        }
+    }
+
+    function addVendor() {
+        const count = parseInt(vendorCountInput.value, 10) + 1;
+        vendorCountInput.value = count;
+        vendorNames.push('Vendor ' + count);
+        renderHeaders();
+        Array.from(bidBody.rows).forEach(row => {
+            const unitCell = document.createElement('td');
+            unitCell.innerHTML = '<input type="number" name="vendor_' + count + '_unit_price" class="form-control form-control-sm vendor-unit" min="0" step="0.01" value="0.00">';
+            const totalCell = document.createElement('td');
+            totalCell.innerHTML = '<input type="number" name="vendor_' + count + '_total_price" class="form-control form-control-sm vendor-total" readonly value="0.00">';
+            row.insertBefore(unitCell, row.lastElementChild);
+            row.insertBefore(totalCell, row.lastElementChild);
+            unitCell.querySelector('input').addEventListener('input', () => updateTotals(row));
+        });
+    }
+
+    function removeVendor() {
+        const count = parseInt(vendorCountInput.value, 10);
+        if (count <= 1) {
+            return;
+        }
+        vendorCountInput.value = count - 1;
+        vendorNames.pop();
+        renderHeaders();
+        Array.from(bidBody.rows).forEach(row => {
+            row.deleteCell(row.cells.length - 1);
+            row.deleteCell(row.cells.length - 1);
+        });
+    }
+
+    function setAction(value) {
+        document.getElementById('form_action').value = value;
+    }
+
+    function updateTotals(row) {
+        const quantity = parseFloat(row.querySelector('[name="item_quantity"]').value) || 0;
+        const vendorCount = parseInt(vendorCountInput.value, 10);
+        for (let i = 0; i < vendorCount; i++) {
+            const unitInput = row.querySelector('[name="vendor_' + (i+1) + '_unit_price"]');
+            const totalInput = row.querySelector('[name="vendor_' + (i+1) + '_total_price"]');
+            if (unitInput && totalInput) {
+                totalInput.value = (quantity * (parseFloat(unitInput.value) || 0)).toFixed(2);
+            }
+        }
+    }
+
+    function initializeExistingRows() {
+        Array.from(bidBody.rows).forEach(row => {
+            row.querySelectorAll('.vendor-unit, [name="item_quantity"]').forEach(input => {
+                input.addEventListener('input', () => updateTotals(row));
+            });
+            const deleteBtn = row.querySelector('.delete-row');
+            if (deleteBtn) {
+                deleteBtn.addEventListener('click', () => {
+                    if (bidBody.rows.length > 1) {
+                        row.remove();
+                    }
+                });
+            }
+            updateTotals(row);
+        });
+    }
+
+    document.getElementById('addItem').addEventListener('click', addItem);
+    document.getElementById('removeItem').addEventListener('click', removeItem);
+    document.getElementById('addVendor').addEventListener('click', addVendor);
+    document.getElementById('removeVendor').addEventListener('click', removeVendor);
+
+    // Share functionality
+    document.getElementById('copy-link-btn').addEventListener('click', function() {
+        const linkInput = document.getElementById('shareable-link');
+        linkInput.select();
+        navigator.clipboard.writeText(linkInput.value).then(function() {
+            // Show success message
+            const btn = document.getElementById('copy-link-btn');
+            const originalText = btn.innerHTML;
+            btn.innerHTML = '<i class="bi bi-check"></i> Copied!';
+            btn.classList.remove('btn-primary');
+            btn.classList.add('btn-success');
+            setTimeout(() => {
+                btn.innerHTML = originalText;
+                btn.classList.remove('btn-success');
+                btn.classList.add('btn-primary');
+            }, 2000);
+        });
+    });
+
+    function shareViaEmail() {
+        const link = document.getElementById('shareable-link').value;
+        const subject = encodeURIComponent('Competitive Bid Analysis - Stakeholder View');
+        const body = encodeURIComponent(`Please review the competitive bidding process here: ${link}\n\nThis is a read-only view that shows real-time bidding data and results.`);
+        window.open(`mailto:?subject=${subject}&body=${body}`);
+    }
+
+    renderHeaders();
+    if (bidBody.rows.length === 0) {
+        addItem();
+    } else {
+        initializeExistingRows();
+    }
+</script>
+{% endblock %}

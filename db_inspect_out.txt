@@ -1,0 +1,17 @@
+Connecting to: postgresql://postgres.qlwpckqzsispkjmcjzyj:TempPass2026ABC@aws-0-eu-west-1.pooler.supabase.com:5432/postgres
+ALL USERS (id, username, role, employee_id, is_active):
+1 | Sample | None | None | 1
+17 | finance | finance | None | 1
+18 | procurement | procurement | None | 1
+19 | audit | audit | None | 1
+24 | jude | other | None | 1
+25 | staff | staff | None | 1
+28 | cr-005 | staff | CR-005 | 1
+30 | cr-006 | staff | CR-006 | 1
+31 | cr-0051 | None | 14 | 1
+35 | cr-002 | staff | CR-002 | 1
+36 | cr-003 | staff | CR-003 | 1
+37 | johnmanager | staff | CR-002 | 1
+38 | admin | admin | None | 1
+39 | johndoe | None | 16 | 1
+40 | admin1 | staff | 17 | 1

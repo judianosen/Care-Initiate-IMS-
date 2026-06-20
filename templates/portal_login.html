@@ -1,0 +1,534 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Employee Login - NGO Accounting System</title>
+    <link rel="icon" href="/favicon.ico" type="image/x-icon">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="/static/style.css">
+    <script src="/static/html5-qrcode.js" onerror="loadHtml5QrCodeFallback()"></script>
+    <script>
+        function loadHtml5QrCodeFallback() {
+            if (window.Html5Qrcode) return;
+            const fallback = document.createElement('script');
+            fallback.src = 'https://unpkg.com/html5-qrcode@2.3.8';
+            fallback.onload = function () { console.log('Loaded html5-qrcode fallback'); };
+            fallback.onerror = function () { console.warn('Failed to load html5-qrcode from fallback CDN'); };
+            document.head.appendChild(fallback);
+        }
+    </script>
+    <style>
+        body {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        .login-container {
+            width: 100%;
+        }
+        .card {
+            border-radius: 12px;
+            box-shadow: 0 10px 40px rgba(0, 0, 0, 0.2);
+            max-width: 450px;
+            margin: 0 auto;
+        }
+        .card-header {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border-radius: 12px 12px 0 0 !important;
+            padding: 20px;
+            text-align: center;
+        }
+        .card-header h3 {
+            margin: 0;
+            font-size: 24px;
+            font-weight: 600;
+        }
+        .scanner-controls {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 15px;
+        }
+        .scanner-controls button {
+            flex: 1;
+        }
+        .form-control, .form-select {
+            border-radius: 8px;
+            padding: 12px 15px;
+            border: 1px solid #e0e0e0;
+        }
+        .form-control:focus {
+            border-color: #667eea;
+            box-shadow: 0 0 0 0.2rem rgba(102, 126, 234, 0.25);
+        }
+        .btn-primary {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            border: none;
+            padding: 12px 24px;
+            font-weight: 600;
+            border-radius: 8px;
+        }
+        .btn-primary:hover {
+            background: linear-gradient(135deg, #764ba2 0%, #667eea 100%);
+            transform: translateY(-2px);
+            box-shadow: 0 5px 20px rgba(102, 126, 234, 0.4);
+        }
+        .info-text {
+            font-size: 13px;
+            color: #666;
+            margin-top: 15px;
+        }
+        @keyframes slideInUp {
+            from {
+                opacity: 0;
+                transform: translateY(30px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+        @keyframes slideOutDown {
+            from {
+                opacity: 1;
+                transform: translateY(0);
+            }
+            to {
+                opacity: 0;
+                transform: translateY(30px);
+            }
+        }
+        #qr-toast {
+            animation: slideInUp 0.4s ease-out;
+        }
+        #qr-toast.closing {
+            animation: slideOutDown 0.3s ease-in forwards;
+        }
+    </style>
+</head>
+<body>
+<div class="login-container">
+    <div class="card">
+        <div class="card-header">
+            <h3><i class="fas fa-id-card"></i> Staff Portal Login</h3>
+        </div>
+        <div class="card-body p-4">
+            {% if error %}
+            <div class="alert alert-danger" role="alert">
+                <i class="fas fa-exclamation-circle"></i> {{ error }}
+            </div>
+            {% endif %}
+            
+            <ul class="nav nav-tabs mb-3" role="tablist">
+                <li class="nav-item" role="presentation">
+                    <button class="nav-link active" id="manual-tab" data-bs-toggle="tab" data-bs-target="#manual" type="button" role="tab">Manual Entry</button>
+                </li>
+                <li class="nav-item" role="presentation">
+                    <button class="nav-link" id="scanner-tab" data-bs-toggle="tab" data-bs-target="#scanner" type="button" role="tab">QR / ID Card Scan</button>
+                </li>
+            </ul>
+            
+            <div class="tab-content">
+                <!-- Manual Entry Tab -->
+                <div class="tab-pane fade show active" id="manual" role="tabpanel">
+                    <form method="post" action="/portal/login">
+                        <div class="mb-3">
+                            <label class="form-label">Staff ID</label>
+                            <input type="text" id="staff-id-input" name="identifier" class="form-control" placeholder="Enter your Staff ID" autocomplete="username" required>
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label">Password</label>
+                            <input type="password" name="password" class="form-control" placeholder="Enter your password" required>
+                        </div>
+                        <button type="submit" class="btn btn-primary w-100"><i class="fas fa-sign-in-alt"></i> Sign In</button>
+                    </form>
+                </div>
+                
+                <!-- Scanner Tab (ZXing + Html5Qrcode for Lens-style experience) -->
+                <div class="tab-pane fade" id="scanner" role="tabpanel">
+                    <div class="scanner-controls">
+                        <button type="button" class="btn btn-primary" onclick="startHtml5Scanner()"><i class="fas fa-magnifying-glass"></i> Open Scanner</button>
+                        <button type="button" class="btn btn-secondary" onclick="stopHtml5Scanner()"><i class="fas fa-stop"></i> Stop</button>
+                    </div>
+                    <div id="scanner-status" class="mb-3" style="color:#444;font-size:0.95rem;min-height:1.35rem;">
+                        <span style="opacity:0.8;">Use your webcam to scan the QR code on your employee ID card.</span>
+                    </div>
+
+                    <!-- Html5Qrcode scanner container (Lens-style) -->
+                    <div id="html5qr-scanner" style="display:none; max-width:100%; margin-bottom:12px;"></div>
+                    <div class="d-grid gap-2 mb-2">
+                        <input id="qr-file-input" type="file" accept="image/*" class="form-control" style="display:none;" onchange="scanFile(this)" />
+                        <button type="button" class="btn btn-outline-secondary" onclick="document.getElementById('qr-file-input').click();">Upload Image to Scan</button>
+                    </div>
+
+                    <div id="scanner-result" class="alert alert-info" style="display:none;">
+                        <strong>Scanned Staff ID:</strong> <span id="scanned-id"></span>
+                    </div>
+                    <form method="post" action="/portal/login" id="scanner-form" style="display:none;">
+                        <input type="hidden" id="scanner-identifier" name="identifier">
+                        <div class="mb-3">
+                            <label class="form-label">Password</label>
+                            <input type="password" name="password" class="form-control" placeholder="Enter your password" autofocus required>
+                        </div>
+                        <button type="submit" class="btn btn-primary w-100"><i class="fas fa-sign-in-alt"></i> Sign In</button>
+                    </form>
+                </div>
+            </div>
+            
+            <div class="info-text text-center">
+                <i class="fas fa-info-circle"></i> Staff accounts are managed by your administrator.
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+    document.addEventListener('DOMContentLoaded', function() {
+        var idInput = document.getElementById('staff-id-input');
+        if (idInput) idInput.focus();
+    });
+</script>
+
+<script>
+    let html5QrScanner = null;
+    let barcodeStream = null;
+    let barcodeVideo = null;
+    let barcodeCanvas = null;
+    let barcodeDetector = null;
+    let barcodeAnimationFrame = null;
+
+    function setScannerStatus(message, isError = false) {
+        const status = document.getElementById('scanner-status');
+        if (!status) return;
+        status.textContent = message;
+        status.style.color = isError ? '#c92a2a' : '#444';
+    }
+
+    function startHtml5Scanner() {
+        const container = document.getElementById('html5qr-scanner');
+        if (html5QrScanner || barcodeStream) {
+            setScannerStatus('Scanner already active.');
+            return;
+        }
+
+        container.innerHTML = '';
+        container.style.display = 'block';
+        setScannerStatus('Checking camera availability...');
+
+        if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+            setScannerStatus('Camera API not available in this browser.', true);
+            alert('Your browser does not support camera access.');
+            return;
+        }
+
+        navigator.mediaDevices.enumerateDevices().then(devices => {
+            const videoDevices = devices.filter(device => device.kind === 'videoinput');
+            if (videoDevices.length === 0) {
+                setScannerStatus('No camera device found. Please connect a camera.', true);
+                return;
+            }
+
+            const preferredCamera = videoDevices[0];
+            setScannerStatus('Camera found. Requesting permission...');
+
+            navigator.mediaDevices.getUserMedia({ video: { deviceId: preferredCamera.deviceId } })
+                .then(stream => {
+                    stream.getTracks().forEach(track => track.stop());
+                    openScanner(preferredCamera.deviceId);
+                })
+                .catch(err => {
+                    console.warn('Permission request failed or camera unavailable', err);
+                    setScannerStatus('Camera permission denied or unavailable. Trying default camera...', true);
+                    navigator.mediaDevices.getUserMedia({ video: true })
+                        .then(stream => {
+                            stream.getTracks().forEach(track => track.stop());
+                            openScanner();
+                        })
+                        .catch(err2 => {
+                            console.error('Default camera request failed', err2);
+                            setScannerStatus('Unable to access camera. Check browser permissions.', true);
+                            alert('Unable to access camera: ' + (err2.message || err2));
+                        });
+                });
+        }).catch(err => {
+            console.error('Device enumeration failed', err);
+            setScannerStatus('Unable to enumerate camera devices. Check browser permissions.', true);
+            alert('Unable to detect cameras: ' + (err.message || err));
+        });
+    }
+
+    function openScanner(deviceId) {
+        const mediaConstraints = deviceId
+            ? { video: { deviceId: { exact: deviceId } } }
+            : { video: { facingMode: 'environment' } };
+
+        const html5CameraConfig = deviceId
+            ? { deviceId: { exact: deviceId } }
+            : { facingMode: 'environment' };
+
+        if (window.Html5Qrcode) {
+            startHtml5QrcodeScanner(html5CameraConfig);
+            return;
+        }
+
+        if ('BarcodeDetector' in window) {
+            startNativeBarcodeScanner(mediaConstraints);
+            return;
+        }
+
+        setScannerStatus('No supported QR scanner available.', true);
+        alert('Unable to access camera: Html5Qrcode is not defined and BarcodeDetector is unavailable.');
+    }
+
+    function startHtml5QrcodeScanner(cameraConfig) {
+        html5QrScanner = new Html5Qrcode('html5qr-scanner');
+        const config = { fps: 10, qrbox: { width: 250, height: 250 } };
+
+        html5QrScanner.start(cameraConfig, config,
+            (decodedText, decodedResult) => {
+                setScannerStatus('QR detected. Redirecting...');
+                handleScannedText(decodedText);
+            },
+            (errorMessage) => {
+                setScannerStatus('Scanning... hold the QR code steady.');
+            }
+        ).then(() => {
+            setScannerStatus('Scanner active. Point your camera at the ID card QR code.');
+        }).catch(err => {
+            console.error('Html5Qrcode start error', err);
+            setScannerStatus('Camera start failed: ' + (err.message || err), true);
+            alert('Camera start failed: ' + (err.message || err));
+        });
+    }
+
+    function startNativeBarcodeScanner(cameraConfig) {
+        const container = document.getElementById('html5qr-scanner');
+        container.innerHTML = '';
+
+        barcodeVideo = document.createElement('video');
+        barcodeVideo.style.width = '100%';
+        barcodeVideo.style.borderRadius = '10px';
+        barcodeVideo.style.maxHeight = '320px';
+        barcodeVideo.setAttribute('autoplay', '');
+        barcodeVideo.setAttribute('playsinline', '');
+        container.appendChild(barcodeVideo);
+
+        barcodeCanvas = document.createElement('canvas');
+        barcodeCanvas.style.display = 'none';
+        container.appendChild(barcodeCanvas);
+
+        barcodeDetector = new BarcodeDetector({ formats: ['qr_code'] });
+        navigator.mediaDevices.getUserMedia(cameraConfig)
+            .then(stream => {
+                barcodeStream = stream;
+                barcodeVideo.srcObject = stream;
+                barcodeVideo.play();
+                setScannerStatus('Scanner active. Point your camera at the ID card QR code.');
+                barcodeAnimationFrame = requestAnimationFrame(scanBarcodeFrame);
+            })
+            .catch(err => {
+                console.error('Native camera start failed', err);
+                setScannerStatus('Native camera start failed: ' + (err.message || err), true);
+                alert('Native camera start failed: ' + (err.message || err));
+            });
+    }
+
+    function scanBarcodeFrame() {
+        if (!barcodeVideo || barcodeVideo.readyState !== HTMLMediaElement.HAVE_ENOUGH_DATA) {
+            barcodeAnimationFrame = requestAnimationFrame(scanBarcodeFrame);
+            return;
+        }
+
+        const width = barcodeVideo.videoWidth;
+        const height = barcodeVideo.videoHeight;
+        if (!width || !height) {
+            barcodeAnimationFrame = requestAnimationFrame(scanBarcodeFrame);
+            return;
+        }
+
+        barcodeCanvas.width = width;
+        barcodeCanvas.height = height;
+        const context = barcodeCanvas.getContext('2d');
+        context.drawImage(barcodeVideo, 0, 0, width, height);
+
+        barcodeDetector.detect(barcodeCanvas)
+            .then(results => {
+                if (results && results.length > 0) {
+                    const qr = results[0];
+                    if (qr && qr.rawValue) {
+                        handleScannedText(qr.rawValue);
+                        return;
+                    }
+                }
+                barcodeAnimationFrame = requestAnimationFrame(scanBarcodeFrame);
+            })
+            .catch(err => {
+                console.warn('BarcodeDetector scan failed', err);
+                barcodeAnimationFrame = requestAnimationFrame(scanBarcodeFrame);
+            });
+    }
+
+    function stopHtml5Scanner() {
+        if (html5QrScanner) {
+            html5QrScanner.stop().then(() => {
+                html5QrScanner.clear();
+                html5QrScanner = null;
+                document.getElementById('html5qr-scanner').style.display = 'none';
+                setScannerStatus('Scanner stopped.');
+            }).catch(err => {
+                console.warn('Stop failed', err);
+                setScannerStatus('Unable to stop scanner cleanly.', true);
+            });
+            return;
+        }
+
+        if (barcodeStream) {
+            barcodeStream.getTracks().forEach(track => track.stop());
+            barcodeStream = null;
+        }
+        if (barcodeAnimationFrame) {
+            cancelAnimationFrame(barcodeAnimationFrame);
+            barcodeAnimationFrame = null;
+        }
+        if (barcodeVideo) {
+            barcodeVideo.pause();
+            barcodeVideo.srcObject = null;
+            barcodeVideo.remove();
+            barcodeVideo = null;
+        }
+        if (barcodeCanvas) {
+            barcodeCanvas.remove();
+            barcodeCanvas = null;
+        }
+        document.getElementById('html5qr-scanner').style.display = 'none';
+        setScannerStatus('Scanner stopped.');
+    }
+
+    function scanFile(input) {
+        const file = input.files && input.files[0];
+        if (!file) return;
+        if (window.Html5Qrcode && typeof Html5Qrcode.scanFile === 'function') {
+            Html5Qrcode.scanFile(file, true).then(decodedText => {
+                handleScannedText(decodedText);
+            }).catch(err => {
+                alert('Image scan failed: ' + err);
+            });
+            return;
+        }
+        alert('Image scanning is unavailable because the QR scanner library did not load.');
+    }
+
+    function handleScannedText(scannedText) {
+        const t = (scannedText || '').trim();
+        if (!t) return;
+        if (t.startsWith('http://') || t.startsWith('https://')) {
+            // Detected a URL (likely the /qr-login link from the ID card QR).
+            // Redirect immediately to the employee portal login link.
+            showPortalNotification(t);
+            window.location.href = t;
+            return;
+        }
+        document.getElementById('scanner-identifier').value = t;
+        document.getElementById('scanned-id').textContent = t;
+        document.getElementById('scanner-result').style.display = 'block';
+        document.getElementById('scanner-form').style.display = 'block';
+        stopHtml5Scanner();
+        const pw = document.querySelector('#scanner-form input[type="password"]');
+        if (pw) pw.focus();
+    }
+
+    function showPortalNotification(url) {
+        // stop any active scanners
+        stopHtml5Scanner();
+
+        // Create or update an in-page toast/link for immediate access
+        showInPageToast(url);
+
+        // Try to show native notification
+        if (!('Notification' in window)) return;
+
+        function createNotification() {
+            try {
+                const n = new Notification('Open Employee Portal', {
+                    body: 'Tap to open your employee portal (scanner detected QR code)',
+                    data: { url: url },
+                    icon: '/static/uromi.png'
+                });
+                n.onclick = function (ev) {
+                    ev.preventDefault();
+                    window.location.href = url;
+                    n.close();
+                };
+            } catch (e) {
+                // fallback: do nothing
+                console.warn('Notification create failed', e);
+            }
+        }
+
+        if (Notification.permission === 'granted') {
+            createNotification();
+        } else if (Notification.permission !== 'denied') {
+            Notification.requestPermission().then(permission => {
+                if (permission === 'granted') createNotification();
+            });
+        }
+    }
+
+    function showInPageToast(url) {
+        // remove existing
+        const existing = document.getElementById('qr-toast');
+        if (existing) existing.remove();
+
+        const toast = document.createElement('div');
+        toast.id = 'qr-toast';
+        toast.style.position = 'fixed';
+        toast.style.bottom = '20px';
+        toast.style.right = '20px';
+        toast.style.zIndex = '9999';
+        toast.style.maxWidth = '380px';
+        toast.innerHTML = `
+            <div style="background:linear-gradient(135deg, #667eea 0%, #764ba2 100%);color:white;padding:16px;border-radius:12px;box-shadow:0 8px 24px rgba(102,126,234,0.35);border:1px solid rgba(255,255,255,0.1);">
+                <div style="display:flex;align-items:center;margin-bottom:8px;">
+                    <i class="fas fa-qrcode" style="margin-right:8px;font-size:18px;"></i>
+                    <span style="font-weight:700;font-size:16px;">Portal QR Detected</span>
+                </div>
+                <div style="margin-top:8px;font-size:14px;opacity:0.95;">Point at the QR code on your ID card. Tap to open your employee portal already logged in.</div>
+                <div style="margin-top:12px;display:flex;justify-content:flex-end;gap:8px;">
+                    <a id="qr-toast-link" href="${url}" style="display:inline-block;background:rgba(255,255,255,0.2);color:white;text-decoration:none;font-weight:600;padding:8px 14px;border-radius:6px;font-size:13px;transition:background 0.2s;">Open Portal</a>
+                    <button id="qr-toast-close" style="background:transparent;border:none;color:white;font-weight:600;font-size:16px;cursor:pointer;padding:4px 8px;transition:opacity 0.2s;opacity:0.8;">✕</button>
+                </div>
+            </div>`;
+        document.body.appendChild(toast);
+        document.getElementById('qr-toast-close').onclick = () => {
+            toast.classList.add('closing');
+            setTimeout(() => { try { toast.remove(); } catch (e) {} }, 300);
+        };
+        // auto-remove after 18s with animation
+        setTimeout(() => {
+            try {
+                if (document.getElementById('qr-toast')) {
+                    toast.classList.add('closing');
+                    setTimeout(() => { try { toast.remove(); } catch (e) {} }, 300);
+                }
+            } catch (e) {}
+        }, 18000);
+    }
+
+    document.addEventListener('DOMContentLoaded', function() {
+        var idInput = document.getElementById('staff-id-input');
+        if (idInput) idInput.focus();
+
+        // If link points here with #scan, open scanner tab and start Lens-style scanner
+        if (window.location.hash && window.location.hash.includes('scan')) {
+            const scannerTab = document.getElementById('scanner-tab');
+            if (scannerTab) scannerTab.click();
+            setTimeout(() => startHtml5Scanner(), 300);
+        }
+    });
+</script>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>

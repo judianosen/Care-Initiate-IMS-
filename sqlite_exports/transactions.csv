@@ -1,0 +1,9 @@
+id,date,pv_number,reference,description,type,amount,month,project,main_account,main_account_code,sub_account,sub_account_code,wht_applied,wht_rate,wht_amount,net_amount,vendor_tin,vendor_account_name,vendor_account_number,currency,net_salary_total,paye_total,pension_total,nhis_total,nsitf_total
+1,2026-03-10,002,,Office Supplies,Expense,200000.0,3,MAX-CONSTRUCTION LTD,Operational Expenses,2000,,,1,0.05,10000.0,190000.0,12345675323,Firstbank-2323454678,,USD,0.0,0.0,0.0,0.0,0.0
+2,2026-03-10,001,,Office Supplies,Expense,150000.0,3,MAX-CONSTRUCTION LTD,Operational Expenses,2000,,,1,0.05,7500.0,142500.0,1212121212,firstbank-1234567890,,USD,0.0,0.0,0.0,0.0,0.0
+3,2026-03-01,A.1,,Income for activities,Income,10000000.0,3,,Donor,10000,MAX Construction,11000,0,0.0,0.0,10000000.0,,,,USD,0.0,0.0,0.0,0.0,0.0
+4,2026-03-01,A.2,,Income for activities,Income,5000000.0,3,NUTRITION,Donor,10000,NUTRITION,11200,0,0.0,0.0,5000000.0,,,,USD,0.0,0.0,0.0,0.0,0.0
+5,2026-03-04,003,,Office Maintetanace,Expense,120000.0,3,MAX-CONSTRUCTION LTD,Operational Expenses,3000,,,1,0.05,6000.0,114000.0,34345623791,1213144527234,,USD,0.0,0.0,0.0,0.0,0.0
+6,2026-04-07,004,,Car hire and maintenance,Expense,120000.0,4,MAX-CONSTRUCTION LTD,Operational Expenses,4000,Car Hire and maintenance,4100,1,0.05,6000.0,114000.0,12345675323,firstbank-1234567890,,USD,0.0,0.0,0.0,0.0,0.0
+7,2026-04-01,006,,Care hire,Expense,1200000.0,4,MAX-CONSTRUCTION LTD,Operational Expenses,4000,Car Hire and maintenance,4100,1,0.05,60000.0,1140000.0,12345671234,wema - 1234567890,,USD,0.0,0.0,0.0,0.0,0.0
+8,2026-04-15,010,,A.4,Expense,20000.0,4,HEALTH,Operations,G.,Office Supplies,G.1,1,0.05,1000.0,19000.0,12345675323,firstbank-1234567890,,USD,0.0,0.0,0.0,0.0,0.0

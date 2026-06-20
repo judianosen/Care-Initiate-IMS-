@@ -1,0 +1,48 @@
+name: Build EXE
+
+on:
+  push:
+    branches: [ main ]
+  pull_request:
+    branches: [ main ]
+
+jobs:
+  build:
+    runs-on: windows-latest
+    permissions:
+      contents: write
+
+    steps:
+    - uses: actions/checkout@v4
+
+    - name: Set up Python
+      uses: actions/setup-python@v4
+      with:
+        python-version: '3.11'
+
+    - name: Install dependencies
+      run: |
+        python -m pip install --upgrade pip setuptools wheel
+        python -m pip install -r requirements.txt pyinstaller==6.1.0
+
+    - name: Build EXE
+      run: |
+        pyinstaller --clean build_robust.spec
+
+    - name: Upload EXE artifact
+      uses: actions/upload-artifact@v4
+      with:
+        name: ngo-accounting-exe
+        path: dist/UROMI/UROMI.exe
+
+    - name: Create Release and Upload Assets
+      if: github.ref == 'refs/heads/main' && github.event_name == 'push'
+      uses: ncipollo/release-action@v1
+      with:
+        tag: v${{ github.run_number }}
+        name: Release v${{ github.run_number }}
+        body: Automated build release for UROMI executable - NGO Accounting System
+        draft: false
+        prerelease: false
+        artifacts: dist/UROMI/UROMI.exe
+        token: ${{ secrets.GITHUB_TOKEN }}

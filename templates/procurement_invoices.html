@@ -1,0 +1,60 @@
+{% extends "base.html" %}
+{% block title %}Invoices - CARE Initiative{% endblock %}
+
+{% block content %}
+<div class="container-fluid mt-4">
+    <div class="row mb-4">
+        <div class="col-md-8">
+            <h2><i class="bi bi-receipt"></i> Invoices</h2>
+            <p class="text-muted">Track invoices generated from received purchase orders.</p>
+        </div>
+        <div class="col-md-4 text-end">
+            <a href="/procurement/invoices/add" class="btn btn-success btn-lg"><i class="bi bi-plus-circle"></i> New Invoice</a>
+        </div>
+    </div>
+
+    {% if success_msg %}
+    <div class="alert alert-success alert-dismissible fade show" role="alert">
+        {{ success_msg }}
+        <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+    </div>
+    {% endif %}
+
+    <div class="card shadow-sm border-0">
+        <div class="table-responsive">
+            <table class="table table-hover mb-0">
+                <thead class="table-light">
+                    <tr>
+                        <th>Invoice</th>
+                        <th>PO</th>
+                        <th>Vendor</th>
+                        <th>Project</th>
+                        <th>Amount</th>
+                        <th>Status</th>
+                        <th>Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for invoice in invoices %}
+                    <tr>
+                        <td>{{ invoice.invoice_number or '—' }}</td>
+                        <td>{% if invoice.po_id %}PO-{{ invoice.po_id }}{% else %}—{% endif %}</td>
+                        <td>{{ invoice.vendor_name or '—' }}</td>
+                        <td>{{ invoice.project or '—' }}</td>
+                        <td>₦{{ "%.2f"|format(invoice.amount or 0) }}</td>
+                        <td>{{ invoice.status }}</td>
+                        <td>
+                            <a href="/procurement/invoices/{{ invoice.id }}" class="btn btn-info btn-sm"><i class="bi bi-eye"></i></a>
+                        </td>
+                    </tr>
+                    {% else %}
+                    <tr>
+                        <td colspan="7" class="text-center py-4">No invoices found.</td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+{% endblock %}

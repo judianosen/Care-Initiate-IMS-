@@ -1,0 +1,112 @@
+{% extends "base.html" %}
+{% block title %}Approval Inbox - CARE Initiative{% endblock %}
+
+{% block content %}
+<div class="container-fluid mt-4">
+    <div class="row mb-4">
+        <div class="col-md-8">
+            <h2><i class="bi bi-inbox-fill"></i> Approval Inbox</h2>
+            <p class="text-muted">Review all approval requests assigned to your role across procurement and leave workflows.</p>
+        </div>
+        <div class="col-md-4 text-end">
+            <a href="/procurement/requests" class="btn btn-outline-primary btn-lg me-2"><i class="bi bi-journal-text"></i> Procurement Requests</a>
+            <a href="/portal/attendance" class="btn btn-outline-secondary btn-lg"><i class="bi bi-calendar-check2-week"></i> Leave Portal</a>
+        </div>
+    </div>
+
+    <div class="row g-4">
+        <div class="col-lg-6">
+            <div class="card shadow-sm border-0 mb-4">
+                <div class="card-header bg-light">
+                    <h5 class="mb-0">Procurement Approvals</h5>
+                </div>
+                <div class="table-responsive">
+                    <table class="table table-hover mb-0">
+                        <thead class="table-light">
+                            <tr>
+                                <th>Request</th>
+                                <th>Requester</th>
+                                <th>Status</th>
+                                <th>Amount</th>
+                                <th>Action</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for req in procurement_requests %}
+                            <tr>
+                                <td><a href="/procurement/requests/{{ req.id }}">{{ req.title }}</a></td>
+                                <td>{{ req.requested_by or '—' }}</td>
+                                <td><span class="badge bg-warning text-dark">{{ req.status or 'Pending' }}</span></td>
+                                <td>{{ format_currency(req.total_estimated or 0) }}</td>
+                                <td>
+                                    <div class="btn-group btn-group-sm" role="group">
+                                        <a href="/procurement/requests/{{ req.id }}" class="btn btn-info" title="View"><i class="bi bi-eye"></i></a>
+                                        <form action="/procurement/requests/{{ req.id }}/approve" method="POST" class="d-inline">
+                                            <button type="submit" class="btn btn-success" title="Approve"><i class="bi bi-check2-circle"></i></button>
+                                        </form>
+                                        <form action="/procurement/requests/{{ req.id }}/reject" method="POST" class="d-inline">
+                                            <button type="submit" class="btn btn-danger" title="Reject"><i class="bi bi-x-circle"></i></button>
+                                        </form>
+                                    </div>
+                                </td>
+                            </tr>
+                            {% else %}
+                            <tr>
+                                <td colspan="5" class="text-center py-4">No procurement approvals awaiting your action.</td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-lg-6">
+            <div class="card shadow-sm border-0 mb-4">
+                <div class="card-header bg-light">
+                    <h5 class="mb-0">Leave Approvals</h5>
+                </div>
+                <div class="table-responsive">
+                    <table class="table table-hover mb-0">
+                        <thead class="table-light">
+                            <tr>
+                                <th>Employee</th>
+                                <th>Type</th>
+                                <th>Period</th>
+                                <th>Status</th>
+                                <th>Action</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for leave in leave_requests %}
+                            <tr>
+                                <td>{{ leave.employee_name or leave.employee_id }}</td>
+                                <td>{{ leave.leave_type or 'Leave' }}</td>
+                                <td>{{ leave.start_date }} – {{ leave.end_date }}</td>
+                                <td><span class="badge bg-warning text-dark">{{ leave.status or 'Pending' }}</span></td>
+                                <td>
+                                    <div class="btn-group btn-group-sm" role="group">
+                                        <form action="/leave/approve/{{ leave.id }}" method="POST" class="d-inline">
+                                            <input type="hidden" name="comments" value="">
+                                            <button type="submit" class="btn btn-success" title="Approve"><i class="bi bi-check2-circle"></i></button>
+                                        </form>
+                                        <form action="/leave/reject/{{ leave.id }}" method="POST" class="d-inline">
+                                            <input type="hidden" name="comments" value="">
+                                            <button type="submit" class="btn btn-danger" title="Reject"><i class="bi bi-x-circle"></i></button>
+                                        </form>
+                                    </div>
+                                </td>
+                            </tr>
+                            {% else %}
+                            <tr>
+                                <td colspan="5" class="text-center py-4">No leave approvals awaiting your action.</td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

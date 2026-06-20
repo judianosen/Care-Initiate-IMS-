@@ -1,0 +1,580 @@
+{% block title %}{% if admin_view %}Employee Timesheet{% else %}My Timesheet{% endif %} - CARE Initiative IMS{% endblock %}
+
+{% block content %}
+<style>
+    .page-header {
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        color: #fff;
+        padding: 28px 24px;
+        border-radius: 12px;
+        margin-bottom: 24px;
+        box-shadow: 0 10px 30px rgba(0, 0, 0, 0.08);
+    }
+    .page-header h1 {
+        font-size: 2rem;
+        margin-bottom: 0.25rem;
+    }
+    .page-header p {
+        opacity: 0.9;
+    }
+    .top-actions {
+        gap: 0.75rem;
+        flex-wrap: wrap;
+    }
+    .card {
+        border-radius: 12px;
+        border: none;
+        box-shadow: 0 2px 10px rgba(0, 0, 0, 0.06);
+        margin-bottom: 24px;
+    }
+    .card-header {
+        background: #f8f9fa;
+        border-bottom: 1px solid #e9ecef;
+        font-weight: 700;
+        border-radius: 12px 12px 0 0 !important;
+    }
+    .table {
+        margin-bottom: 0;
+    }
+    .table thead {
+        background: #667eea;
+        color: white;
+    }
+    .table-hover tbody tr:hover {
+        background-color: #f5f4ff;
+    }
+    .badge {
+        padding: 6px 12px;
+        border-radius: 20px;
+        font-size: 12px;
+        font-weight: 600;
+    }
+    .summary-stats {
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        color: white;
+        padding: 22px;
+        border-radius: 12px;
+        margin-bottom: 24px;
+    }
+    .summary-stats .stat-item {
+        text-align: center;
+    }
+    .summary-stats .stat-number {
+        font-size: 2rem;
+        font-weight: 700;
+    }
+    .summary-stats .stat-label {
+        font-size: 0.85rem;
+        opacity: 0.9;
+        text-transform: uppercase;
+        letter-spacing: 0.08em;
+    }
+    .entry-item {
+        background: #ffffff;
+        border: 1px solid #e9ecef;
+        border-radius: 12px;
+        padding: 18px;
+        margin-bottom: 18px;
+    }
+    .entry-item .form-label {
+        font-weight: 600;
+        color: #495057;
+        margin-bottom: 6px;
+    }
+    .entry-item .btn-outline-danger {
+        border-radius: 8px;
+    }
+    .form-section {
+        padding: 24px;
+        background: #ffffff;
+        border-radius: 12px;
+        border: 1px solid #e9ecef;
+    }
+    .form-section .row > [class*="col-"] {
+        margin-bottom: 16px;
+    }
+    .form-section .btn {
+        min-height: 44px;
+    }
+    @media print {
+        .no-print { display: none !important; }
+        .page-header, .btn, .form-select, .form-control, .badge { box-shadow: none !important; }
+        body { background: #fff; }
+    }
+
+    /* Additional polished layout styles requested by user */
+    .card {
+        border-radius: 12px;
+        box-shadow: 0 2px 12px rgba(0,0,0,.08);
+    }
+
+    .table th {
+        vertical-align: middle;
+        text-align: center;
+    }
+
+    .table td {
+        vertical-align: middle;
+    }
+
+    .form-control,
+    .form-select {
+        min-height: 42px;
+    }
+
+    .btn {
+        border-radius: 8px;
+    }
+
+    .topbar {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-bottom: 20px;
+    }
+
+    .top-actions {
+        display: flex;
+        gap: 10px;
+    }
+</style>
+
+<div class="container-fluid mt-4">
+    <div class="topbar no-print mb-4">
+        <div>
+            <h1>Timesheet</h1>
+            <p>Track your daily activities and hours</p>
+        </div>
+        <div class="top-actions">
+            <button class="btn btn-outline-secondary" onclick="window.print()">
+                <i class="fas fa-print"></i> Print
+            </button>
+
+            <button class="btn btn-danger"
+                    onclick="window.location.href='/portal/logout'">
+                <i class="fas fa-sign-out-alt"></i> Logout
+            </button>
+        </div>
+    </div>
+
+    <div class="row no-print mb-4 justify-content-end align-items-center gx-3">
+        <div class="col-auto">
+            <select id="monthSelect" class="form-select form-select-sm">
+                {% for m in range(1, 13) %}
+                <option value="{{ '%02d'|format(m) }}" {{ 'selected' if m|string == current_month else '' }}>
+                    {{ ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'][m-1] }}
+                </option>
+                {% endfor %}
+            </select>
+        </div>
+        <div class="col-auto">
+            <select id="yearSelect" class="form-select form-select-sm">
+                {% for y in range(2020, 2031) %}
+                <option value="{{ y }}" {{ 'selected' if y|string == current_year else '' }}>{{ y }}</option>
+                {% endfor %}
+            </select>
+        </div>
+        <div class="col-auto">
+            <button class="btn btn-primary btn-sm px-4" onclick="loadTimesheet()"><i class="fas fa-sync"></i> Load</button>
+        </div>
+    </div>
+
+    {% if success %}
+    <div class="alert alert-success alert-dismissible fade show no-print" role="alert">
+        <i class="fas fa-check-circle"></i> {{ success.replace('+', ' ') }}
+        <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+    </div>
+    {% endif %}
+
+    {% if error %}
+    <div class="alert alert-warning alert-dismissible fade show no-print" role="alert">
+        <i class="fas fa-exclamation-triangle"></i> {{ error }}
+        <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+    </div>
+    {% endif %}
+
+    <!-- Monthly Summary Stats -->
+    {% if timesheet_summary %}
+    <div class="summary-stats no-print">
+        <div class="row">
+            <div class="col-md-3 stat-item">
+                <div class="stat-number">{{ timesheet_summary.total_days }}</div>
+                <div class="stat-label">Total Days</div>
+            </div>
+            <div class="col-md-3 stat-item">
+                <div class="stat-number">{{ "%.1f"|format(timesheet_summary.total_hours) }}</div>
+                <div class="stat-label">Total Hours</div>
+            </div>
+            <div class="col-md-3 stat-item">
+                <div class="stat-number">{{ timesheet_summary.present_days }}</div>
+                <div class="stat-label">Present Days</div>
+            </div>
+            <div class="col-md-3 stat-item">
+                <div class="stat-number">{{ "%.1f"|format(timesheet_summary.avg_daily_hours) }}</div>
+                <div class="stat-label">Avg Daily Hours</div>
+            </div>
+        </div>
+    </div>
+    {% endif %}
+
+    {% if current_user and current_user.role == 'admin' and employee_options %}
+    <div class="card mb-4">
+        <div class="card-header">
+            <h5 class="mb-0">Link User Account to Employee</h5>
+        </div>
+        <div class="card-body">
+            <p class="mb-3">Select the employee profile that should be linked to your current user account.</p>
+            <form method="post" action="/timesheet/link-employee">
+                <div class="row g-3 align-items-end">
+                    <div class="col-sm">
+                        <label for="employeeSelect" class="form-label">Employee</label>
+                        <select id="employeeSelect" name="employee_id" class="form-select" required>
+                            <option value="">Choose employee...</option>
+                            {% for emp in employee_options %}
+                            <option value="{{ emp.employee_id }}">{{ emp.employee_id }} — {{ emp.full_name }}</option>
+                            {% endfor %}
+                        </select>
+                    </div>
+                    <div class="col-auto d-grid">
+                        <button type="submit" class="btn btn-primary">Link Account</button>
+                    </div>
+                </div>
+            </form>
+        </div>
+    </div>
+    {% endif %}
+
+    {% if success %}
+    <div class="alert alert-success">
+        {{ success.replace('+', ' ') }}
+    </div>
+    {% endif %}
+
+    {% if error %}
+    <div class="alert alert-warning">
+        {{ error }}
+    </div>
+    {% endif %}
+
+    <!-- Timesheet Form -->
+    {% if not admin_view %}
+    <div class="card mb-4">
+        <div class="card-header">
+            <h5 class="mb-0">Submit Daily Timesheet</h5>
+        </div>
+        <div class="card-body form-section">
+            {% if employee_id %}
+            <form id="timesheetForm">
+                <div class="row g-3 align-items-end mb-4">
+                    <div class="col-lg-4 col-md-6">
+                        <label for="workDate" class="form-label">Work Date *</label>
+                        <input type="date" class="form-control" id="workDate" name="work_date" value="{{ today }}" max="{{ today }}" required>
+                    </div>
+                    <div class="col-lg-3 col-md-6">
+                        <label for="isPresent" class="form-label">Present</label>
+                        <select class="form-select" id="isPresent" name="is_present">
+                            <option value="1" selected>Yes</option>
+                            <option value="0">No</option>
+                        </select>
+                    </div>
+                    <div class="col-lg-5 col-md-12 d-grid">
+                        <button type="button" class="btn btn-outline-primary btn-block" onclick="addEntry()">
+                            <i class="fas fa-plus"></i> Add Entry
+                        </button>
+                    </div>
+                </div>
+
+                <div class="table-responsive mt-4">
+                    <table class="table table-bordered table-hover align-middle">
+                        <thead class="table-primary">
+                            <tr>
+                                <th width="25%">Project / Activity</th>
+                                <th width="10%">Hours</th>
+                                <th width="55%">Task Description</th>
+                                <th width="10%">Remove</th>
+                            </tr>
+                        </thead>
+                        <tbody id="entriesContainer">
+                        </tbody>
+                    </table>
+                </div>
+
+                <div class="d-flex justify-content-between align-items-center mt-3 gap-3 flex-column flex-md-row">
+                    <div class="text-muted"><small>Total Hours: <strong id="totalHours">0.0</strong></small></div>
+                    <div class="d-flex gap-2">
+                        <button type="button" class="btn btn-outline-primary" onclick="addEntry()"><i class="fas fa-plus"></i> Add Row</button>
+                        <a class="btn btn-outline-secondary" href="/projects" target="_blank"><i class="fas fa-project-diagram"></i> Manage Projects</a>
+                        <button type="submit" class="btn btn-success px-4">Submit All Entries</button>
+                    </div>
+                </div>
+            </form>
+            {% else %}
+            <div class="alert alert-warning">
+                <strong>Employee profile not linked.</strong>
+                <div class="mt-2">You must link your user account to an employee profile before submitting timesheets.</div>
+                {% if current_user and current_user.role == 'admin' %}
+                <div class="mt-2">
+                    <a href="#link" class="btn btn-primary btn-sm">Link Employee</a>
+                </div>
+                {% else %}
+                <div class="mt-2">
+                    <a href="/portal/profile" class="btn btn-secondary btn-sm">Update Profile</a>
+                </div>
+                {% endif %}
+            </div>
+            {% endif %}
+        </div>
+    </div>
+    {% endif %}
+
+    <!-- Timesheet Records -->
+    <div class="card">
+        <div class="card-header">
+            <h5 class="mb-0">
+                {% if admin_view %}
+                    Employee Timesheet Records
+                {% else %}
+                    My Timesheet Records
+                {% endif %}
+            </h5>
+        </div>
+
+        <div class="card-body p-0">
+            <div class="table-responsive">
+                <table class="table table-hover align-middle mb-0">
+                    <thead>
+                        <tr>
+                            <th>Date</th>
+                            <th>Total Hours</th>
+                            <th>Attendance</th>
+                            <th>Tasks</th>
+                            <th>Status</th>
+                            <th>Submitted</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+
+                        {% for ts in timesheets %}
+                        <tr>
+                            <td>{{ ts.work_date }}</td>
+
+                            <td>{{ "%.1f"|format(ts.total_hours) }}</td>
+
+                            <td>
+                                <span class="badge bg-{{ 'success' if ts.is_present else 'danger' }}">
+                                    {{ 'Present' if ts.is_present else 'Absent' }}
+                                </span>
+                            </td>
+
+                            <td>{{ ts.tasks or '—' }}</td>
+
+                            <td>
+                                {% set status_list = ts.statuses.split(', ') %}
+                                {% for status in status_list %}
+                                <span class="badge bg-{{ {'pending':'warning','approved':'success','rejected':'danger'}[status] }}">
+                                    {{ status.title() }}
+                                </span>
+                                {% endfor %}
+                            </td>
+
+                            <td>
+                                {{ ts.latest_submission.strftime('%Y-%m-%d %H:%M') if ts.latest_submission else '—' }}
+                            </td>
+                        </tr>
+                        {% endfor %}
+
+                    </tbody>
+                </table>
+            </div>
+
+            {% if not timesheets %}
+            <div class="text-center text-muted py-5">
+                <i class="fas fa-calendar-alt fa-3x mb-3"></i>
+                <p class="mb-0">No timesheet entries found for this period.</p>
+            </div>
+            {% endif %}
+        </div>
+    </div>
+
+</div>
+
+<script>
+// Projects will be fetched live from /api/projects
+let projectsList = [];
+async function fetchProjects() {
+    try {
+        const res = await fetch('/api/projects');
+        if (!res.ok) throw new Error('Failed to fetch projects');
+        projectsList = await res.json();
+        // populate any existing selects
+        document.querySelectorAll('#entriesContainer select[name^="entries"]').forEach(sel => {
+            populateProjectSelect(sel);
+        });
+    } catch (err) {
+        console.error('Could not load projects:', err);
+    }
+}
+
+function buildProjectOptionsHtml() {
+    let html = '<option value="">Choose project...</option>';
+    for (const p of projectsList) {
+        const name = (p.project_name || '').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+        html += `<option value="${p.id}">${name}</option>`;
+    }
+    return html;
+}
+
+function populateProjectSelect(sel) {
+    try {
+        sel.innerHTML = buildProjectOptionsHtml();
+    } catch (e) {
+        console.error('populateProjectSelect error', e);
+    }
+}
+
+let entryCount = 0;
+
+function addEntry(project = '', hours = '8', taskDescription = '') {
+
+    entryCount++;
+
+    const row = document.createElement('tr');
+
+    row.setAttribute('data-entry-id', entryCount);
+
+    row.innerHTML = `
+        <td>
+            <select class="form-select" name="entries[${entryCount}][project]"></select>
+        </td>
+
+        <td>
+            <input type="number"
+                   class="form-control hours-input"
+                   name="entries[${entryCount}][hours_worked]"
+                   value="${hours}"
+                   min="0"
+                   max="24"
+                   step="0.5"
+                   onchange="updateTotalHours()">
+        </td>
+
+        <td>
+            <input type="text"
+                   class="form-control"
+                   name="entries[${entryCount}][task_description]"
+                   value="${taskDescription}"
+                   placeholder="Describe the activity">
+        </td>
+
+        <td class="text-center">
+            <button type="button"
+                    class="btn btn-danger btn-sm"
+                    onclick="removeEntry(${entryCount})">
+                <i class="fas fa-trash"></i>
+            </button>
+        </td>
+    `;
+
+    document.getElementById('entriesContainer').appendChild(row);
+
+    // Populate project select from live projects; set provided value if any
+    try {
+        const sel = row.querySelector('select[name^="entries"]');
+        if (sel) {
+            populateProjectSelect(sel);
+            if (project) sel.value = project;
+        }
+    } catch (e) {
+        console.error('Could not set project select value', e);
+    }
+
+    updateTotalHours();
+}
+
+function removeEntry(id) {
+    const row = document.querySelector(`[data-entry-id="${id}"]`);
+
+    if (row) {
+        row.remove();
+        updateTotalHours();
+    }
+}
+
+function updateTotalHours() {
+    const hoursInputs = document.querySelectorAll('.hours-input');
+    let total = 0;
+    hoursInputs.forEach(input => {
+        const value = parseFloat(input.value) || 0;
+        total += value;
+    });
+    document.getElementById('totalHours').textContent = total.toFixed(1);
+}
+
+const timesheetForm = document.getElementById('timesheetForm');
+if (timesheetForm) {
+    timesheetForm.addEventListener('submit', async function(e) {
+        e.preventDefault();
+
+        const formData = new FormData(this);
+        const data = {
+            work_date: formData.get('work_date'),
+            is_present: formData.get('is_present'),
+            entries: []
+        };
+
+        // Parse entries (form fields use entries[<id>][field])
+        const entries = {};
+        for (let [key, value] of formData.entries()) {
+            if (key.startsWith('entries[')) {
+                const match = key.match(/entries\[(\d+)\]\[(\w+)\]/);
+                if (match) {
+                    const [, entryId, field] = match;
+                    if (!entries[entryId]) entries[entryId] = {};
+                    entries[entryId][field] = value;
+                }
+            }
+        }
+        // keep the rows ordered by insertion id
+        data.entries = Object.keys(entries).sort((a,b)=>Number(a)-Number(b)).map(k=>entries[k]);
+
+        if (data.entries.length === 0) {
+            alert('Please add at least one timesheet entry.');
+            return;
+        }
+
+        try {
+            const response = await fetch('/timesheet/submit', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                },
+                body: JSON.stringify(data)
+            });
+
+            const result = await response.json();
+
+            if (result.success) {
+                alert('Timesheet submitted successfully!');
+                location.reload();
+            } else {
+                alert('Error: ' + result.error);
+            }
+        } catch (error) {
+            alert('Error submitting timesheet: ' + error.message);
+        }
+    });
+}
+
+// Add initial entry
+if (document.getElementById('entriesContainer')) {
+    // fetch projects first, then add an initial row
+    fetchProjects().then(() => addEntry());
+}
+
+function loadTimesheet() {
+    const month = document.getElementById('monthSelect').value;
+    const year = document.getElementById('yearSelect').value;
+    window.location.href = `/timesheet?month=${month}&year=${year}`;
+}
+</script>
+{% endblock %}

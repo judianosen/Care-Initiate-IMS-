@@ -1,0 +1,1 @@
+Fix payroll: ensure gross_pay/net_pay/annual_gross_pay, template guards, migrations, smoke tests, deploy scripts

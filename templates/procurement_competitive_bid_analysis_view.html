@@ -1,0 +1,391 @@
+{% extends "base.html" %}
+{% block title %}Competitive Bid Analysis - View Only - CARE Initiative{% endblock %}
+
+{% block content %}
+<style>
+    @media print {
+        @page {
+            size: landscape;
+            margin: 0.75in;
+        }
+        body {
+            margin: 0;
+            padding: 0;
+            font-family: 'Times New Roman', serif;
+            font-size: 12pt;
+            line-height: 1.4;
+        }
+        .container-fluid {
+            width: 100%;
+            margin: 0;
+            padding: 0;
+        }
+        .no-print {
+            display: none !important;
+        }
+        .print-logo {
+            display: block !important;
+            text-align: center;
+            margin-bottom: 1.5rem;
+            border-bottom: 2px solid #333;
+            padding-bottom: 1rem;
+        }
+        .print-logo img {
+            max-height: 1.2in;
+            width: auto;
+            margin-bottom: 0.5rem;
+        }
+        .print-logo h3 {
+            font-size: 18pt;
+            font-weight: bold;
+            margin-bottom: 0.25rem;
+            color: #333;
+        }
+        .print-logo p {
+            font-size: 10pt;
+            color: #666;
+            margin: 0;
+        }
+        .card {
+            break-inside: avoid;
+            page-break-inside: avoid;
+            border: 1px solid #ccc !important;
+            box-shadow: none !important;
+        }
+        .card-header {
+            background-color: #f8f9fa !important;
+            border-bottom: 1px solid #ccc !important;
+            font-weight: bold;
+        }
+        .table-responsive {
+            break-inside: avoid;
+            page-break-inside: avoid;
+        }
+        .table {
+            font-size: 10pt;
+            margin-bottom: 1rem;
+        }
+        .table th {
+            background-color: #f8f9fa !important;
+            border: 1px solid #ccc !important;
+            font-weight: bold;
+            padding: 0.5rem;
+            text-align: center;
+        }
+        .table td {
+            border: 1px solid #ccc !important;
+            padding: 0.4rem;
+            vertical-align: middle;
+        }
+        .alert {
+            border: 1px solid #ddd !important;
+            background-color: #f9f9f9 !important;
+            color: #333 !important;
+        }
+        .btn {
+            display: none !important;
+        }
+        h2, h3, h4, h5, h6 {
+            color: #333 !important;
+            font-weight: bold;
+        }
+        .text-muted {
+            color: #666 !important;
+        }
+        .border-success {
+            border-color: #28a745 !important;
+        }
+        .bg-success {
+            background-color: #28a745 !important;
+            color: white !important;
+        }
+        .input-group {
+            border: 1px solid #ccc;
+            border-radius: 0.25rem;
+            margin-bottom: 0.5rem;
+        }
+        .form-control-plaintext {
+            padding: 0.5rem;
+            font-size: 11pt;
+            font-weight: bold;
+        }
+        /* Signature section styling for print */
+        .card-header h6 {
+            font-size: 12pt;
+            margin-bottom: 0.5rem;
+        }
+        .card-body .row .col-md-6 {
+            margin-bottom: 1rem;
+        }
+        .card-body .row .col-md-6 .form-label {
+            font-weight: bold;
+            font-size: 10pt;
+            margin-bottom: 0.25rem;
+        }
+        /* Page footer with page numbers */
+        @page {
+            @bottom-right {
+                content: "Page " counter(page);
+                font-size: 9pt;
+                color: #666;
+            }
+        }
+    }
+</style>
+<div class="container-fluid mt-4">
+    <div class="row mb-4">
+        <div class="col-md-8">
+            <h2><i class="bi bi-eye"></i> Competitive Bid Analysis - View Only</h2>
+            <p class="text-muted">Viewing the bidding process in real-time. This page is read-only.</p>
+        </div>
+        <div class="col-md-4 text-end">
+            <a href="/procurement" class="btn btn-outline-secondary btn-lg"><i class="bi bi-arrow-left"></i> Back to Procurement</a>
+            <button type="button" class="btn btn-secondary btn-lg ms-2" onclick="window.print()" title="Print in landscape for best results"><i class="bi bi-printer"></i> Print Report</button>
+        </div>
+    </div>
+
+    <div class="alert alert-info mb-4">
+        <div class="row align-items-center">
+            <div class="col-md-8">
+                <h6 class="mb-2"><i class="bi bi-eye"></i> Live View</h6>
+                <p class="mb-0">You are viewing the competitive bidding process in real-time. This page updates automatically and is read-only.</p>
+            </div>
+            <div class="col-md-4 text-md-end">
+                <small class="text-muted">Last updated: <span id="last-updated">{{ cba_data.analysis_date or 'N/A' }}</span></small>
+            </div>
+        </div>
+    </div>
+
+    <div class="card shadow-sm border-0 mb-4">
+        <div class="card-body">
+            <!-- Print Logo Section -->
+            <div class="print-logo">
+                <img src="/uromi.png" alt="UROMI NGO Logo" style="max-height: 120px; width: auto; margin-bottom: 0.5rem;">
+                <h3 class="mb-1">Competitive Bid Analysis Report</h3>
+                <p class="text-muted mb-0">UROMI NGO Procurement System</p>
+                <div style="margin-top: 1rem; font-size: 11pt; text-align: left;">
+                    <strong>Analysis ID:</strong> {{ cba_data.id }}<br>
+                    <strong>Date:</strong> {{ cba_data.analysis_date or 'N/A' }}<br>
+                    <strong>Title:</strong> {{ cba_data.title or 'Untitled Analysis' }}
+                </div>
+            </div>
+
+            <div class="row g-3 mb-4">
+                <div class="col-md-6">
+                    <label class="form-label">Analysis Title</label>
+                    <div class="form-control-plaintext bg-light">{{ cba_data.title or 'Untitled Analysis' }}</div>
+                </div>
+                <div class="col-md-6">
+                    <label class="form-label">Date</label>
+                    <div class="form-control-plaintext bg-light">{{ cba_data.analysis_date or 'N/A' }}</div>
+                </div>
+            </div>
+
+            <!-- Attendees A Section -->
+            <div class="card mb-4">
+                <div class="card-header">
+                    <h6 class="mb-0">Active Attendees (Committee Members)</h6>
+                    <small class="text-muted">These attendees are participating in vendor rating and their names will be printed on the analysis.</small>
+                </div>
+                <div class="card-body">
+                    <div class="row g-3">
+                        {% for attendee in attendees_a %}
+                        <div class="col-md-6">
+                            <label class="form-label">Attendee {{ loop.index }}</label>
+                            <div class="form-control-plaintext bg-light">{{ attendee.attendee_name }}</div>
+                        </div>
+                        {% endfor %}
+                        {% for i in range(attendees_a|length, 5) %}
+                        <div class="col-md-6">
+                            <label class="form-label">Attendee {{ loop.index + attendees_a|length }}</label>
+                            <div class="form-control-plaintext bg-light text-muted">Not assigned</div>
+                        </div>
+                        {% endfor %}
+                    </div>
+                </div>
+            </div>
+
+            <!-- Attendees B Section -->
+            {% if attendees_b %}
+            <div class="card mb-4">
+                <div class="card-header">
+                    <h6 class="mb-0">Observer Attendees</h6>
+                    <small class="text-muted">Users who have logged their attendance as observers.</small>
+                </div>
+                <div class="card-body">
+                    <div class="row">
+                        {% for attendee in attendees_b %}
+                        <div class="col-md-4 mb-2">
+                            <div class="border rounded p-2">
+                                <strong>{{ attendee.user_name }}</strong><br>
+                                <small class="text-muted">Logged: {{ attendee.attendance_logged_at }}</small>
+                            </div>
+                        </div>
+                        {% endfor %}
+                    </div>
+                </div>
+            </div>
+            {% endif %}
+
+            <div class="table-responsive">
+                <table class="table table-bordered table-hover align-middle">
+                    <thead class="table-dark">
+                        <tr id="vendor-header"></tr>
+                        <tr id="column-header"></tr>
+                    </thead>
+                    <tbody id="bid-body">
+                        {% for item in items %}
+                        <tr>
+                            <td><div class="form-control-plaintext">{{ item.description }}</div></td>
+                            <td><div class="form-control-plaintext">{{ item.currency }}</div></td>
+                            <td><div class="form-control-plaintext">{{ item.unit }}</div></td>
+                            <td><div class="form-control-plaintext">{{ item.quantity }}</div></td>
+                            {% for vendor_index in range(vendor_names|length) %}
+                            <td><div class="form-control-plaintext">₦{{ '{:,.2f}'.format(item.vendor_prices[vendor_index] | default(0) | float) }}</div></td>
+                            <td><div class="form-control-plaintext">₦{{ '{:,.2f}'.format(item.vendor_totals[vendor_index] | default(0) | float) }}</div></td>
+                            {% endfor %}
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+
+            <!-- Auto Ranking Section -->
+            {% if cba_data and cba_data.winner_vendor_name %}
+            <div class="card mt-4">
+                <div class="card-header bg-success text-white">
+                    <h6 class="mb-0"><i class="bi bi-trophy"></i> Auto-Ranking Results</h6>
+                </div>
+                <div class="card-body">
+                    <div class="alert alert-success">
+                        <h5>🏆 Winner: {{ cba_data.winner_vendor_name or 'Unknown Vendor' }}</h5>
+                        <p class="mb-0">Total Bid Amount: {{ cba_data.winner_total | format_currency }}</p>
+                    </div>
+                </div>
+            </div>
+            {% endif %}
+
+            <!-- Signatories Section -->
+            <div class="card mt-4">
+                <div class="card-header">
+                    <h6 class="mb-0">Approval Signatories</h6>
+                    <small class="text-muted">Approval status for this competitive bid review.</small>
+                </div>
+                <div class="card-body">
+                    <div class="row g-3">
+                        <div class="col-md-6">
+                            <label class="form-label">Procurement Officer</label>
+                            <div class="form-control-plaintext bg-light">{{ cba_data.procurement_signature if cba_data and cba_data.procurement_signature else 'Pending' }}</div>
+                            {% if cba_data and cba_data.procurement_signed_at %}
+                            <small class="text-muted">Signed on {{ cba_data.procurement_signed_at }}</small>
+                            {% endif %}
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label">Finance Officer</label>
+                            <div class="form-control-plaintext bg-light">{{ cba_data.finance_signature if cba_data and cba_data.finance_signature else 'Pending' }}</div>
+                            {% if cba_data and cba_data.finance_signed_at %}
+                            <small class="text-muted">Signed on {{ cba_data.finance_signed_at }}</small>
+                            {% endif %}
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label">Head of Programs</label>
+                            <div class="form-control-plaintext bg-light">{{ cba_data.head_program_signature if cba_data and cba_data.head_program_signature else 'Pending' }}</div>
+                            {% if cba_data and cba_data.head_program_signed_at %}
+                            <small class="text-muted">Signed on {{ cba_data.head_program_signed_at }}</small>
+                            {% endif %}
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label">Executive Director</label>
+                            <div class="form-control-plaintext bg-light">{{ cba_data.executive_director_signature if cba_data and cba_data.executive_director_signature else 'Pending' }}</div>
+                            {% if cba_data and cba_data.executive_director_signed_at %}
+                            <small class="text-muted">Signed on {{ cba_data.executive_director_signed_at }}</small>
+                            {% endif %}
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            {% if cba_data and cba_data.cba_purchase_order_id %}
+            <div class="card mt-4 border-success shadow-sm">
+                <div class="card-header bg-success text-white">
+                    <h6 class="mb-0">Generated Procurement Documents</h6>
+                </div>
+                <div class="card-body">
+                    <p class="mb-3">The competitive bid analysis has been completed and automatically generated procurement documents.</p>
+                    <div class="d-flex flex-wrap gap-2">
+                        <a href="/procurement/purchase-orders/{{ cba_data.cba_purchase_order_id }}" class="btn btn-outline-success">View Purchase Order</a>
+                        <a href="/procurement/cba/{{ cba_data.id }}/contract" class="btn btn-outline-primary">View Contract</a>
+                        <a href="/procurement/cba/{{ cba_data.id }}/regret-letter" class="btn btn-outline-warning">View Regret Letter</a>
+                    </div>
+                </div>
+            </div>
+            {% endif %}
+        </div>
+    </div>
+</div>
+
+<script>
+    // Auto-refresh functionality for live viewing
+    let lastUpdate = '{{ cba_data.updated_at if cba_data else "" }}';
+
+    function checkForUpdates() {
+        fetch(window.location.href, {
+            headers: {
+                'X-Requested-With': 'XMLHttpRequest'
+            }
+        })
+        .then(response => response.text())
+        .then(html => {
+            // Simple check - if the HTML has changed significantly, reload
+            if (html.length !== document.documentElement.outerHTML.length) {
+                location.reload();
+            }
+        })
+        .catch(err => console.log('Update check failed:', err));
+    }
+
+    // Check for updates every 30 seconds
+    setInterval(checkForUpdates, 30000);
+
+    // Initialize table headers
+    const vendorNames = {{ vendor_names | tojson }};
+    const vendorHeader = document.getElementById('vendor-header');
+    const columnHeader = document.getElementById('column-header');
+
+    function renderHeaders() {
+        vendorHeader.innerHTML = '';
+        columnHeader.innerHTML = '';
+
+        const labels = ['Description', 'Currency', 'Unit', 'Qty'];
+        labels.forEach(label => {
+            const th = document.createElement('th');
+            th.rowSpan = 2;
+            th.textContent = label;
+            vendorHeader.appendChild(th);
+        });
+
+        vendorNames.forEach(vendorName => {
+            const th = document.createElement('th');
+            th.colSpan = 2;
+            th.className = 'text-center';
+            th.textContent = vendorName;
+            vendorHeader.appendChild(th);
+        });
+
+        for (let i = 0; i < 4; i++) {
+            columnHeader.appendChild(document.createElement('th'));
+        }
+
+        vendorNames.forEach(() => {
+            const unitTh = document.createElement('th');
+            unitTh.textContent = 'Unit Price';
+            const totalTh = document.createElement('th');
+            totalTh.textContent = 'Total Price';
+            columnHeader.appendChild(unitTh);
+            columnHeader.appendChild(totalTh);
+        });
+    }
+
+    renderHeaders();
+</script>
+{% endblock %}

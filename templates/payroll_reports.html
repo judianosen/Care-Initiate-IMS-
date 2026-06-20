@@ -1,0 +1,252 @@
+{% extends "base.html" %}
+
+{% block title %}Payroll Reports - CARE Initiative IMS{% endblock %}
+
+{% block content %}
+<div class="container-fluid mt-4">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <h2 class="mb-0">Payroll Reports</h2>
+        <a href="/payroll" class="btn btn-secondary">
+            <i class="fas fa-arrow-left"></i> Back to Payroll Dashboard
+        </a>
+    </div>
+
+    <!-- Report Filters -->
+    <div class="card mb-4">
+        <div class="card-header">
+            <h5 class="mb-0">Report Filters</h5>
+        </div>
+        <div class="card-body">
+            <form method="get" class="row g-3">
+                <div class="col-md-3">
+                    <label for="report_type" class="form-label">Report Type</label>
+                    <select class="form-select" id="report_type" name="report_type">
+                        <option value="summary" {% if report_type == 'summary' %}selected{% endif %}>Payroll Summary</option>
+                        <option value="employee" {% if report_type == 'employee' %}selected{% endif %}>Employee Salary Report</option>
+                        <option value="tax" {% if report_type == 'tax' %}selected{% endif %}>Tax Report</option>
+                        <option value="deductions" {% if report_type == 'deductions' %}selected{% endif %}>Deductions Report</option>
+                    </select>
+                </div>
+                <div class="col-md-3">
+                    <label for="period_from" class="form-label">From Period</label>
+                    <input type="month" class="form-control" id="period_from" name="period_from" value="{{ period_from }}">
+                </div>
+                <div class="col-md-3">
+                    <label for="period_to" class="form-label">To Period</label>
+                    <input type="month" class="form-control" id="period_to" name="period_to" value="{{ period_to }}">
+                </div>
+                <div class="col-md-3">
+                    <label class="form-label">&nbsp;</label>
+                    <div>
+                        <button type="submit" class="btn btn-primary me-2">
+                            <i class="fas fa-search"></i> Generate Report
+                        </button>
+                        <button type="button" class="btn btn-success" onclick="exportReport()">
+                            <i class="fas fa-download"></i> Export
+                        </button>
+                    </div>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Payroll Summary Report -->
+    <div class="card mb-4">
+        <div class="card-header">
+            <h5 class="mb-0">Payroll Summary by Period</h5>
+        </div>
+        <div class="card-body">
+            {% if payroll_summary %}
+                <div class="table-responsive">
+                    <table class="table table-striped table-hover">
+                        <thead class="table-dark">
+                            <tr>
+                                <th>Payroll Period</th>
+                                <th>Number of Employees</th>
+                                <th>Total Gross Salary</th>
+                                <th>Total Deductions</th>
+                                <th>Total Net Salary</th>
+                                <th>Average Net Salary</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for summary in payroll_summary %}
+                            <tr>
+                                <td>{{ summary[0] }}</td>
+                                <td>{{ summary[1] }}</td>
+                                <td>₦{{ "{:,.2f}".format(summary[2] or 0) }}</td>
+                                <td>₦{{ "{:,.2f}".format(summary[3] or 0) }}</td>
+                                <td>₦{{ "{:,.2f}".format(summary[4] or 0) }}</td>
+                                <td>₦{{ "{:,.2f}".format((summary[4] or 0) / (summary[1] or 1)) }}</td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            {% else %}
+                <div class="text-center py-4">
+                    <i class="fas fa-chart-bar fa-3x text-muted mb-3"></i>
+                    <h5>No Payroll Data Found</h5>
+                    <p class="text-muted">Process payroll runs to generate reports.</p>
+                    <a href="/payroll-processing" class="btn btn-primary">
+                        <i class="fas fa-calculator"></i> Process Payroll
+                    </a>
+                </div>
+            {% endif %}
+        </div>
+    </div>
+
+    <!-- Employee Salary Summary -->
+    {% if employee_summary %}
+    <div class="card">
+        <div class="card-header">
+            <h5 class="mb-0">Employee Salary Summary</h5>
+        </div>
+        <div class="card-body">
+            <div class="table-responsive">
+                <table class="table table-striped table-hover">
+                    <thead class="table-dark">
+                        <tr>
+                            <th>Employee Name</th>
+                            <th>Employee ID</th>
+                            <th>Department</th>
+                            <th>Payroll Runs</th>
+                            <th>Average Gross Salary</th>
+                            <th>Average Net Salary</th>
+                            <th>Total Paid (Net)</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for emp in employee_summary %}
+                        <tr>
+                            <td>{{ emp[1] }}</td>
+                            <td>{{ emp[0] }}</td>
+                            <td>{{ emp[2] or '—' }}</td>
+                            <td>{{ emp[4] }}</td>
+                            <td>₦{{ "{:,.2f}".format(emp[5] or 0) }}</td>
+                            <td>₦{{ "{:,.2f}".format(emp[6] or 0) }}</td>
+                            <td>₦{{ "{:,.2f}".format((emp[6] or 0) * (emp[4] or 1)) }}</td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+    {% endif %}
+
+    <!-- Payment Schedules -->
+    <div class="card mt-4">
+        <div class="card-header">
+            <h5 class="mb-0">Payment Schedules</h5>
+        </div>
+        <div class="card-body">
+            {% if schedules %}
+                {% set ns = namespace(count=0) %}
+                <div class="accordion" id="schedulesAccordion">
+                    {% for label, rows in schedules.items() %}
+                        {# Only render non-excluded schedule types: Net Salary, NHIS, NSITF, PAYE, Pension are excluded #}
+                        {% if not ('Net Salary' in label or 'NHIS' in label or 'NSITF' in label or 'PAYE' in label or 'Pension' in label) %}
+                        {% set ns.count = ns.count + 1 %}
+                        <div class="accordion-item">
+                            <h2 class="accordion-header" id="heading{{ loop.index }}">
+                                <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#collapse{{ loop.index }}" aria-expanded="false" aria-controls="collapse{{ loop.index }}">
+                                    {{ label }} ({{ rows|length }})
+                                </button>
+                            </h2>
+                            <div id="collapse{{ loop.index }}" class="accordion-collapse collapse" aria-labelledby="heading{{ loop.index }}" data-bs-parent="#schedulesAccordion">
+                                <div class="accordion-body p-0">
+                                    {% if rows %}
+                                    <div class="table-responsive">
+                                        <table class="table table-sm mb-0">
+                                            <thead class="table-light">
+                                                <tr>
+                                                    <th>Pay Date</th>
+                                                    <th>Payroll Period</th>
+                                                    <th class="text-end">Total Amount</th>
+                                                    <th></th>
+                                                </tr>
+                                            </thead>
+                                            <tbody>
+                                                {% for r in rows %}
+                                                <tr>
+                                                    <td>{{ r.pay_date }}</td>
+                                                    <td>{{ r.payroll_period }}</td>
+                                                    <td class="text-end">₦{{ "{:,.2f}".format(r.total_amount or 0) }}</td>
+                                                    <td class="text-end">
+                                                        {# Map label to route slug for non-excluded schedules #}
+                                                        {% set slug = '' %}
+                                                        <a href="/payroll-run/{{ r.payroll_run_id }}/schedule/{{ slug }}" class="btn btn-sm btn-outline-primary d-none">View</a>
+                                                    </td>
+                                                </tr>
+                                                {% endfor %}
+                                            </tbody>
+                                        </table>
+                                    </div>
+                                    {% else %}
+                                        <div class="p-3 text-muted">No entries</div>
+                                    {% endif %}
+                                </div>
+                            </div>
+                        </div>
+                        {% endif %}
+                    {% endfor %}
+                </div>
+                {% if ns.count == 0 %}
+                    <div class="text-muted">No payment schedules available for the selected period.</div>
+                {% endif %}
+            {% else %}
+                <div class="text-muted">No payment schedules available for the selected period.</div>
+            {% endif %}
+        </div>
+    </div>
+</div>
+
+<script>
+function exportReport() {
+    // Simple CSV export for the current view
+    const tables = document.querySelectorAll('.table');
+    let csv = '';
+
+    tables.forEach((table, tableIndex) => {
+        if (tableIndex > 0) csv += '\n\n'; // Separate tables
+
+        // Add table title
+        const title = table.closest('.card').querySelector('.card-header h5').textContent;
+        csv += title + '\n';
+
+        // Add headers
+        const headers = [];
+        const headerCells = table.querySelectorAll('thead th');
+        headerCells.forEach(cell => {
+            headers.push('"' + cell.textContent.trim() + '"');
+        });
+        csv += headers.join(',') + '\n';
+
+        // Add data rows
+        const rows = table.querySelectorAll('tbody tr');
+        rows.forEach(row => {
+            const cells = row.querySelectorAll('td');
+            const rowData = [];
+            cells.forEach(cell => {
+                let cellText = cell.textContent.trim();
+                cellText = cellText.replace(/[₦,]/g, ''); // Remove currency formatting
+                rowData.push('"' + cellText + '"');
+            });
+            csv += rowData.join(',') + '\n';
+        });
+    });
+
+    // Download CSV
+    const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+    const link = document.createElement('a');
+    const url = URL.createObjectURL(blob);
+    link.setAttribute('href', url);
+    link.setAttribute('download', 'payroll_report.csv');
+    link.style.visibility = 'hidden';
+    document.body.appendChild(link);
+    link.click();
+    document.body.removeChild(link);
+}
+</script>
+{% endblock %}

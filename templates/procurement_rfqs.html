@@ -1,0 +1,60 @@
+{% extends "base.html" %}
+{% block title %}RFQs - CARE Initiative{% endblock %}
+
+{% block content %}
+<div class="container-fluid mt-4">
+    <div class="row mb-4">
+        <div class="col-md-8">
+            <h2><i class="bi bi-file-earmark-text"></i> RFQs</h2>
+            <p class="text-muted">Create supplier requests for approved procurement needs.</p>
+        </div>
+        <div class="col-md-4 text-end">
+            <a href="/procurement/rfqs/add" class="btn btn-success btn-lg"><i class="bi bi-plus-circle"></i> New RFQ</a>
+        </div>
+    </div>
+
+    {% if success_msg %}
+    <div class="alert alert-success alert-dismissible fade show" role="alert">
+        {{ success_msg }}
+        <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+    </div>
+    {% endif %}
+
+    <div class="card shadow-sm border-0">
+        <div class="table-responsive">
+            <table class="table table-hover mb-0">
+                <thead class="table-light">
+                    <tr>
+                        <th>RFQ</th>
+                        <th>Request</th>
+                        <th>Vendor</th>
+                        <th>Type</th>
+                        <th>Status</th>
+                        <th>Created</th>
+                        <th>Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for rfq in rfqs %}
+                    <tr>
+                        <td>{{ rfq.title or 'Untitled RFQ' }}</td>
+                        <td>{{ rfq.request_title or '—' }}</td>
+                        <td>{{ rfq.vendor_name or '—' }}</td>
+                        <td>{{ rfq.rfq_type or 'RFQ' }}</td>
+                        <td>{{ rfq.status }}</td>
+                        <td>{{ rfq.created_at or '—' }}</td>
+                        <td>
+                            <a href="/procurement/rfqs/{{ rfq.id }}" class="btn btn-info btn-sm"><i class="bi bi-eye"></i></a>
+                        </td>
+                    </tr>
+                    {% else %}
+                    <tr>
+                        <td colspan="6" class="text-center py-4">No RFQs found.</td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+{% endblock %}

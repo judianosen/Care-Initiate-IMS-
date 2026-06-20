@@ -1,0 +1,111 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Purchase Requisition - CARE Initiative</title>
+    <style>
+        body { font-family: Arial, sans-serif; margin: 0; padding: 20px; background: #f9f9f9; }
+        .page { max-width: 900px; margin: 0 auto; background: white; padding: 30px; border: 1px solid #ccc; }
+        .header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px; }
+        .header h1 { font-size: 24px; margin: 0; }
+        .header p { margin: 0; color: #666; }
+        .section { margin-bottom: 20px; }
+        .section-title { font-weight: bold; margin-bottom: 10px; text-transform: uppercase; color: #333; }
+        .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+        .card { padding: 15px; border: 1px solid #ddd; background: #fafafa; }
+        .table { width: 100%; border-collapse: collapse; margin-top: 10px; }
+        .table th, .table td { border: 1px solid #333; padding: 8px; text-align: left; }
+        .table th { background: #f0f0f0; }
+        .footer { display: flex; justify-content: space-between; margin-top: 40px; }
+        .footer .box { width: 30%; padding: 15px; border: 1px solid #333; }
+        .bold { font-weight: bold; }
+        .framework { margin-top: 20px; padding: 15px; border: 1px dashed #007bff; background: #f0f8ff; }
+        @media print { body { background: white; padding: 0; } .page { border: none; box-shadow: none; } .no-print { display: none; } }
+    </style>
+</head>
+<body>
+<div class="page">
+    <div class="header" style="display:flex; justify-content:space-between; align-items:flex-start; gap:20px; margin-bottom:20px;">
+        <div class="page-logo" style="display: flex; align-items: center; gap: 16px;">
+            <img src="/static/logo.png" alt="CARE Initiative Logo" style="max-height: 80px; width: auto; object-fit: contain;">
+            <div>
+                <h1 style="margin:0; font-size:28px;">Purchase Requisition</h1>
+                <p style="margin: 4px 0 0; color: #666;">Requisition Number: PR-{{ procurement_request.id }}</p>
+            </div>
+        </div>
+        <div style="text-align:right;">
+            <p style="margin:0;"><strong>Date:</strong> {{ current_date }}</p>
+            <p style="margin:0;"><strong>PO Reference:</strong> PO-{{ purchase_order.id }}</p>
+        </div>
+    </div>
+
+    <div class="section">
+        <div class="section-title">Request Details</div>
+        <div class="grid">
+            <div class="card"><div><span class="bold">Title:</span> {{ procurement_request.title }}</div></div>
+            <div class="card"><div><span class="bold">Department:</span> {{ procurement_request.department or '—' }}</div></div>
+            <div class="card"><div><span class="bold">Requested By:</span> {{ procurement_request.requested_by or '—' }}</div></div>
+            <div class="card"><div><span class="bold">Project:</span> {{ procurement_request.project or '—' }}</div></div>
+            <div class="card"><div><span class="bold">Method:</span> {{ procurement_request.procurement_method or 'RFQ' }}</div></div>
+            <div class="card"><div><span class="bold">Status:</span> {{ procurement_request.status or 'Draft' }}</div></div>
+        </div>
+    </div>
+
+    <div class="section">
+        <div class="section-title">Items</div>
+        <table class="table">
+            <thead>
+                <tr>
+                    <th>Description</th>
+                    <th>Quantity</th>
+                    <th>Unit Cost</th>
+                    <th>Total Cost</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for item in items %}
+                    <tr>
+                    <td>{{ item.description or item.item_name }}</td>
+                    <td>{{ item.quantity }}</td>
+                    <td>₦{{ '{:,.2f}'.format((item.unit_cost or 0) | float) }}</td>
+                    <td>₦{{ '{:,.2f}'.format((item.total_cost or 0) | float) }}</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+
+    {% if framework %}
+    <div class="framework">
+        <h2>Framework Agreement</h2>
+        <p>This purchase requisition is prepared under the Organisation’s established procurement framework. The supplier is required to comply with all applicable contractual terms, pricing schedules, quality requirements, delivery obligations and ethical procurement standards.</p>
+        <ul>
+            <li>Goods and services shall be provided in strict conformity with the approved scope, specifications, quality and delivery schedule set out in this requisition.</li>
+            <li>Any change to scope, quantity, price or delivery schedule requires prior written approval from the authorised procurement officer.</li>
+            <li>The supplier must abide by the Organisation’s code of conduct, anti-corruption policy, environmental stewardship requirements and labour standards.</li>
+            <li>Invoices and supporting documentation must be submitted promptly and shall be subject to verification before payment.</li>
+            <li>The Organisation reserves the right to inspect, accept or reject goods and services that do not meet the required standards.</li>
+            <li>Performance will be measured against the framework agreement and the supplier may be held accountable for non-compliance with procurement conditions.</li>
+        </ul>
+    </div>
+    {% endif %}
+
+    <div class="footer">
+        <div class="box">
+            <div class="bold">Prepared By</div>
+            <p>Procurement Officer</p>
+        </div>
+        <div class="box">
+            <div class="bold">Reviewed By</div>
+            <p>Finance</p>
+        </div>
+        <div class="box">
+            <div class="bold">Approved By</div>
+            <p>Executive Director</p>
+        </div>
+    </div>
+</div>
+<script>window.print();</script>
+</body>
+</html>

@@ -1,0 +1,73 @@
+{% extends "base.html" %}
+{% block title %}Purchase Orders - CARE Initiative{% endblock %}
+
+{% block content %}
+<div class="container-fluid mt-4">
+    <div class="row mb-4">
+        <div class="col-md-8">
+            <h2><i class="bi bi-receipt"></i> Purchase Orders</h2>
+            <p class="text-muted">Review issued purchase orders and manage deliveries.</p>
+        </div>
+        <div class="col-md-4 text-end">
+            <a href="/procurement/purchase-orders/add" class="btn btn-success btn-lg"><i class="bi bi-plus-circle"></i> Create PO</a>
+        </div>
+    </div>
+
+    {% if success_msg %}
+    <div class="alert alert-success alert-dismissible fade show" role="alert">
+        {{ success_msg }}
+        <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+    </div>
+    {% endif %}
+
+    <div class="card shadow-sm border-0">
+        <div class="table-responsive">
+            <table class="table table-hover mb-0">
+                <thead class="table-light">
+                    <tr>
+                        <th>PO</th>
+                        <th>Request</th>
+                        <th>Vendor</th>
+                        <th>Project</th>
+                        <th>Status</th>
+                        <th>Total</th>
+                        <th>Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for po in purchase_orders %}
+                    <tr>
+                        <td><a href="/procurement/purchase-orders/{{ po.id }}">PO-{{ po.id }}</a></td>
+                        <td>{{ po.request_title or '—' }}</td>
+                        <td>{{ po.vendor_name or '—' }}</td>
+                        <td>{{ po.project or '—' }}</td>
+                        <td>
+                            {% if po.status == 'Received' %}
+                            <span class="badge bg-success">Received</span>
+                            {% else %}
+                            <span class="badge bg-secondary">{{ po.status }}</span>
+                            {% endif %}
+                        </td>
+                        <td>₦{{ "%.2f"|format(po.total_amount or 0) }}</td>
+                        <td>
+                            <div class="btn-group btn-group-sm" role="group">
+                                <a href="/procurement/purchase-orders/{{ po.id }}" class="btn btn-info"><i class="bi bi-eye"></i></a>
+                                {% if po.status != 'Received' %}
+                                <form action="/procurement/purchase-orders/{{ po.id }}/receive" method="POST" class="d-inline">
+                                    <button type="submit" class="btn btn-success">Receive</button>
+                                </form>
+                                {% endif %}
+                            </div>
+                        </td>
+                    </tr>
+                    {% else %}
+                    <tr>
+                        <td colspan="7" class="text-center py-4">No purchase orders available.</td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+{% endblock %}

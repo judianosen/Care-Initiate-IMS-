@@ -1,0 +1,46 @@
+{% extends "base.html" %}
+{% block title %}Invoice Details - CARE Initiative{% endblock %}
+
+{% block content %}
+<div class="container-fluid mt-4">
+    <div class="row mb-4">
+        <div class="col-md-8">
+            <h2><i class="bi bi-receipt"></i> Invoice {{ invoice.invoice_number }}</h2>
+            <p class="text-muted">Review invoice details and track payment status.</p>
+        </div>
+        <div class="col-md-4 text-end">
+            <a href="/procurement/invoices" class="btn btn-outline-secondary btn-lg"><i class="bi bi-arrow-left"></i> Back to Invoices</a>
+        </div>
+    </div>
+
+    <div class="row">
+        <div class="col-lg-8">
+            <div class="card shadow-sm border-0 mb-4">
+                <div class="card-body">
+                    <p class="mb-1"><strong>Invoice Number:</strong> {{ invoice.invoice_number or '—' }}</p>
+                    <p class="mb-1"><strong>Purchase Order:</strong> {% if purchase_order %}<a href="/procurement/purchase-orders/{{ purchase_order.id }}">PO-{{ purchase_order.id }}</a>{% else %}—{% endif %}</p>
+                    <p class="mb-1"><strong>Invoice Date:</strong> {{ invoice.invoice_date or '—' }}</p>
+                    <p class="mb-1"><strong>Due Date:</strong> {{ invoice.due_date or '—' }}</p>
+                    <p class="mb-1"><strong>Amount:</strong> ₦{{ "%.2f"|format(invoice.amount or 0) }}</p>
+                    <p class="mb-1"><strong>Status:</strong> {{ invoice.status }}</p>
+                    <p><strong>Notes:</strong><br>{{ invoice.notes or 'No notes provided.' }}</p>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-lg-4">
+            <div class="card shadow-sm border-0">
+                <div class="card-header bg-light">
+                    <h5 class="mb-0">Actions</h5>
+                </div>
+                <div class="card-body">
+                    {% if invoice.status != 'Paid' %}
+                    <a href="/procurement/payments/add?invoice_id={{ invoice.id }}" class="btn btn-primary w-100">Record Payment</a>
+                    {% endif %}
+                    <a href="/procurement/invoices" class="btn btn-outline-secondary w-100 mt-2">Back to Invoices</a>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

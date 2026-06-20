@@ -1,0 +1,201 @@
+{% extends "layout.html" %}
+
+{% block title %}Email Logs - NGO Accounting System{% endblock %}
+
+{% block content %}
+<div class="container-fluid mt-4">
+    <div class="row mb-4">
+        <div class="col-md-12">
+            <h2><i class="bi bi-envelope me-2"></i>Email Sending Logs</h2>
+            <p class="text-muted">Track all vendor email invitations and status</p>
+        </div>
+    </div>
+
+    <!-- Statistics -->
+    <div class="row mb-4">
+        <div class="col-md-3">
+            <div class="card bg-primary text-white">
+                <div class="card-body">
+                    <h5 class="card-title">Total Emails</h5>
+                    <h2>{{ stats.total }}</h2>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="card bg-success text-white">
+                <div class="card-body">
+                    <h5 class="card-title">Sent</h5>
+                    <h2>{{ stats.sent }}</h2>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="card bg-danger text-white">
+                <div class="card-body">
+                    <h5 class="card-title">Failed</h5>
+                    <h2>{{ stats.failed }}</h2>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="card bg-warning text-white">
+                <div class="card-body">
+                    <h5 class="card-title">Pending</h5>
+                    <h2>{{ stats.pending }}</h2>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Filter -->
+    <div class="row mb-3">
+        <div class="col-md-12">
+            <div class="btn-group" role="group">
+                <a href="/email-logs" class="btn btn-outline-primary {% if not filter_status %}active{% endif %}">All</a>
+                <a href="/email-logs?status=sent" class="btn btn-outline-success {% if filter_status == 'sent' %}active{% endif %}">Sent</a>
+                <a href="/email-logs?status=failed" class="btn btn-outline-danger {% if filter_status == 'failed' %}active{% endif %}">Failed</a>
+            </div>
+        </div>
+    </div>
+
+    <!-- Email Logs Table -->
+    <div class="row">
+        <div class="col-md-12">
+            <div class="card">
+                <div class="card-header">
+                    <h5 class="mb-0">Email Log Details</h5>
+                </div>
+                <div class="table-responsive">
+                    <table class="table table-hover mb-0">
+                        <thead class="table-light">
+                            <tr>
+                                <th>Recipient</th>
+                                <th>Email</th>
+                                <th>Subject</th>
+                                <th>Status</th>
+                                <th>Sent At</th>
+                                <th>Error/Notes</th>
+                                <th>Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% if logs %}
+                                {% for log in logs %}
+                                <tr>
+                                    <td>
+                                        <strong>{{ log.recipient_name or 'N/A' }}</strong>
+                                    </td>
+                                    <td>
+                                        <small><a href="mailto:{{ log.recipient_email }}">{{ log.recipient_email }}</a></small>
+                                    </td>
+                                    <td>
+                                        <small>{{ log.subject[:50] }}{% if log.subject|length > 50 %}...{% endif %}</small>
+                                    </td>
+                                    <td>
+                                        {% if log.status == 'sent' %}
+                                            <span class="badge bg-success">✓ Sent</span>
+                                        {% elif log.status == 'failed' %}
+                                            <span class="badge bg-danger">✗ Failed</span>
+                                        {% else %}
+                                            <span class="badge bg-warning">⏳ Pending</span>
+                                        {% endif %}
+                                    </td>
+                                    <td>
+                                        <small>{{ log.sent_at }}</small>
+                                    </td>
+                                    <td>
+                                        {% if log.error_message %}
+                                            <small class="text-danger" title="{{ log.error_message }}">
+                                                {{ log.error_message[:40] }}{% if log.error_message|length > 40 %}...{% endif %}
+                                            </small>
+                                        {% else %}
+                                            <small class="text-muted">—</small>
+                                        {% endif %}
+                                    </td>
+                                    <td>
+                                        <div class="btn-group btn-group-sm">
+                                            {% if log.status == 'failed' %}
+                                                <form method="post" action="/resend-email/{{ log.id }}" style="display:inline;">
+                                                    <button type="submit" class="btn btn-sm btn-warning" title="Retry sending"><i class="bi bi-arrow-repeat"></i> Retry</button>
+                                                </form>
+                                            {% endif %}
+                                            <button class="btn btn-sm btn-info" data-bs-toggle="modal" data-bs-target="#emailModal{{ log.id }}" title="View full email"><i class="bi bi-eye"></i> View</button>
+                                        </div>
+                                    </td>
+                                </tr>
+
+                                <!-- Modal for viewing full email -->
+                                <div class="modal fade" id="emailModal{{ log.id }}" tabindex="-1">
+                                    <div class="modal-dialog modal-lg">
+                                        <div class="modal-content">
+                                            <div class="modal-header">
+                                                <h5 class="modal-title">Email Details</h5>
+                                                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                                            </div>
+                                            <div class="modal-body">
+                                                <p><strong>To:</strong> {{ log.recipient_email }}</p>
+                                                <p><strong>Name:</strong> {{ log.recipient_name or 'N/A' }}</p>
+                                                <p><strong>Subject:</strong> {{ log.subject }}</p>
+                                                <p><strong>Status:</strong> 
+                                                    {% if log.status == 'sent' %}
+                                                        <span class="badge bg-success">Sent</span>
+                                                    {% elif log.status == 'failed' %}
+                                                        <span class="badge bg-danger">Failed</span>
+                                                    {% else %}
+                                                        <span class="badge bg-warning">Pending</span>
+                                                    {% endif %}
+                                                </p>
+                                                {% if log.error_message %}
+                                                    <p><strong>Error:</strong> <span class="text-danger">{{ log.error_message }}</span></p>
+                                                {% endif %}
+                                                <hr>
+                                                <p><strong>Email Body Preview:</strong></p>
+                                                <div class="bg-light p-3" style="max-height: 400px; overflow-y: auto; white-space: pre-wrap;">{{ log.body_preview }}</div>
+                                                <p class="text-muted small mt-2">Sent: {{ log.sent_at }}</p>
+                                            </div>
+                                            <div class="modal-footer">
+                                                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                                {% endfor %}
+                            {% else %}
+                                <tr>
+                                    <td colspan="7" class="text-center text-muted py-4">
+                                        No email logs found
+                                    </td>
+                                </tr>
+                            {% endif %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Info Box -->
+    <div class="row mt-4">
+        <div class="col-md-12">
+            <div class="alert alert-info">
+                <i class="bi bi-info-circle me-2"></i>
+                <strong>Email Sending Information:</strong> All emails sent to vendors are tracked here. 
+                If emails are not being received:
+                <ul class="mb-0 mt-2">
+                    <li>Check if email configuration is set in <code>.env</code> file (EMAIL_HOST, EMAIL_USER, EMAIL_PASSWORD)</li>
+                    <li>Verify vendor email addresses are stored correctly</li>
+                    <li>Check "Failed" emails for error messages</li>
+                    <li>Contact email provider if SMTP credentials are correct but emails still fail</li>
+                </ul>
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+    .modal-body {
+        max-height: 70vh;
+        overflow-y: auto;
+    }
+</style>
+{% endblock %}

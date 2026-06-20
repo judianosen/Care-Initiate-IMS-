@@ -1,0 +1,167 @@
+﻿<!DOCTYPE html>
+<html lang='en'>
+<head>
+    <meta charset='UTF-8'>
+    <meta name='viewport' content='width=device-width, initial-scale=1.0'>
+    <title>Procurement Request - {{ procurement_request.title }}</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body { font-family: Arial, sans-serif; padding: 20px; background: #f5f5f5; }
+        .request-container { max-width: 900px; margin: 0 auto; background: white; padding: 40px; box-shadow: 0 0 10px rgba(0,0,0,0.1); border: 2px solid #333; }
+        .header { margin-bottom: 30px; border-bottom: 2px solid #333; padding-bottom: 15px; }
+        .brand-row { display: flex; align-items: center; justify-content: space-between; gap: 20px; }
+        .logo-section { display: flex; align-items: center; justify-content: flex-start; margin-bottom: 0; }
+        .logo-section img { max-height: 120px; max-width: 220px; object-fit: contain; }
+        .header h1 { font-size: 24px; font-weight: bold; margin: 0; text-align: right; }
+        .request-number { text-align: right; font-weight: bold; font-size: 14px; margin-bottom: 20px; }
+        .section { margin-bottom: 25px; }
+        .section-label { font-weight: bold; font-size: 12px; text-transform: uppercase; border-bottom: 1px solid #999; padding-bottom: 5px; margin-bottom: 10px; }
+        .field-row { display: flex; margin-bottom: 10px; font-size: 13px; }
+        .field-label { width: 30%; font-weight: bold; text-transform: uppercase; }
+        .field-value { width: 70%; border-bottom: 1px dotted #999; padding: 0 5px; }
+        .items-table { width: 100%; border-collapse: collapse; margin: 15px 0; }
+        .items-table th, .items-table td { border: 1px solid #333; padding: 8px; text-align: left; font-size: 12px; }
+        .items-table th { background: #f0f0f0; font-weight: bold; text-transform: uppercase; }
+        .items-table .text-right { text-align: right; }
+        .total-section { text-align: right; margin: 15px 0; padding: 10px; background: #f9f9f9; border: 1px solid #333; }
+        .total-label { font-weight: bold; font-size: 14px; }
+        .total-amount { font-size: 16px; font-weight: bold; color: #333; }
+        .approval-section { margin-top: 40px; padding-top: 30px; border-top: 1px solid #999; }
+        .approval-row { display: flex; justify-content: space-between; margin-bottom: 30px; }
+        .approval-box { text-align: center; width: 30%; border: 1px solid #333; padding: 15px; }
+        .approval-title { font-weight: bold; font-size: 12px; text-transform: uppercase; margin-bottom: 10px; }
+        .approval-field { margin-bottom: 8px; font-size: 11px; }
+        .approval-label { font-weight: bold; display: inline-block; width: 60px; text-align: left; }
+        .approval-value { border-bottom: 1px dotted #999; display: inline-block; width: 120px; text-align: left; padding: 0 5px; }
+        @media print { body { padding: 0; background: white; } .request-container { max-width: 100%; margin: 0; padding: 20px; box-shadow: none; } }
+    </style>
+</head>
+<body>
+<div class='request-container'>
+    <div class='header'>
+        <div class='brand-row'>
+            <div class='logo-section'>
+                <img src='/static/logo.png' alt='CARE Initiative Logo'>
+            </div>
+            <h1>PROCUREMENT REQUEST</h1>
+        </div>
+    </div>
+    <div class='request-number'>Request Number: PR-{{ procurement_request.id }}</div>
+    <div class='section'>
+        <div class='section-label'>Request Details</div>
+        <div class='field-row'><div class='field-label'>Title</div><div class='field-value'>{{ procurement_request.title }}</div></div>
+        <div class='field-row'><div class='field-label'>Department</div><div class='field-value'>{{ procurement_request.department or '—' }}</div></div>
+        <div class='field-row'><div class='field-label'>Project</div><div class='field-value'>{{ procurement_request.project or '—' }}</div></div>
+        <div class='field-row'><div class='field-label'>Requested By</div><div class='field-value'>{{ procurement_request.requested_by or '—' }}</div></div>
+        <div class='field-row'><div class='field-label'>Procurement Method</div><div class='field-value'>{{ procurement_request.procurement_method or 'RFQ' }}</div></div>
+        <div class='field-row'><div class='field-label'>Status</div><div class='field-value'>{{ procurement_request.status or 'Draft' }}</div></div>
+    </div>
+    <div class='section'>
+        <div class='section-label'>Budget Information</div>
+        <div class='field-row'><div class='field-label'>Main Account</div><div class='field-value'>{{ procurement_request.main_account_code or '—' }} — {{ procurement_request.main_account_name or '—' }}</div></div>
+        <div class='field-row'><div class='field-label'>Sub Account</div><div class='field-value'>{{ procurement_request.sub_account_code or '—' }} — {{ procurement_request.sub_account_name or '—' }}</div></div>
+    </div>
+    <div class='section'>
+        <div class='section-label'>Requested Items</div>
+        <table class='items-table'>
+            <thead>
+                <tr>
+                    <th>Description</th>
+                    <th>Quantity</th>
+                    <th>Unit</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for item in items %}
+                <tr>
+                    <td>{{ item.description or item.item_name }}</td>
+                    <td>{{ item.quantity }}</td>
+                    <td>{{ item.unit if item.unit is defined else '—' }}</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+    <div class='total-section'>
+        <div class='total-label'>Total Estimated Amount:</div>
+        <div class='total-amount'>₦{{ '{:,.2f}'.format((procurement_request.total_estimated or 0) | float) }}</div>
+    </div>
+    {% if procurement_request.notes %}
+    <div class='section'>
+        <div class='section-label'>Notes</div>
+        <div style='padding: 10px; background: #f9f9f9; border: 1px solid #ddd; font-size: 12px;'>
+            {{ procurement_request.notes }}
+        </div>
+    </div>
+    {% endif %}
+    <div class='approval-section'>
+        <div class='approval-row'>
+            {# derive signatures from approvals if available #}
+            {% set po_signature = None %}
+            {% set fm_signature = None %}
+            {% set ed_signature = None %}
+            {% if approvals %}
+                {% for a in approvals %}
+                    {% if a.stage == 'procurement_officer' and (a.action == 'Signed' or a.status == 'Signed' or a.action == 'Submitted') %}
+                        {% set po_signature = a %}
+                    {% elif a.stage == 'finance_manager' and (a.action == 'Approved' or a.status == 'Approved') %}
+                        {% set fm_signature = a %}
+                    {% elif a.stage == 'executive_director' and (a.action == 'Approved' or a.status == 'Approved') %}
+                        {% set ed_signature = a %}
+                    {% endif %}
+                {% endfor %}
+            {% endif %}
+
+            <div class='approval-box'>
+                <div class='approval-title'>Prepared By</div>
+                <div class='approval-field'>
+                    <span class='approval-label'>Name:</span>
+                    <span class='approval-value'>{{ po_signature.user_name if po_signature else (procurement_request.requested_by or '—') }}</span>
+                </div>
+                <div class='approval-field'>
+                    <span class='approval-label'>Office:</span>
+                    <span class='approval-value'>Procurement Officer</span>
+                </div>
+                <div class='approval-field'>
+                    <span class='approval-label'>Date:</span>
+                    <span class='approval-value'>{{ po_signature.action_date if po_signature else current_date }}</span>
+                </div>
+            </div>
+
+            <div class='approval-box'>
+                <div class='approval-title'>Reviewed By</div>
+                <div class='approval-field'>
+                    <span class='approval-label'>Name:</span>
+                    <span class='approval-value'>{{ fm_signature.user_name if fm_signature else '—' }}</span>
+                </div>
+                <div class='approval-field'>
+                    <span class='approval-label'>Office:</span>
+                    <span class='approval-value'>Finance Manager</span>
+                </div>
+                <div class='approval-field'>
+                    <span class='approval-label'>Date:</span>
+                    <span class='approval-value'>{{ fm_signature.action_date if fm_signature else current_date }}</span>
+                </div>
+            </div>
+
+            <div class='approval-box'>
+                <div class='approval-title'>Approved By</div>
+                <div class='approval-field'>
+                    <span class='approval-label'>Name:</span>
+                    <span class='approval-value'>{{ ed_signature.user_name if ed_signature else '—' }}</span>
+                </div>
+                <div class='approval-field'>
+                    <span class='approval-label'>Office:</span>
+                    <span class='approval-value'>Executive Director</span>
+                </div>
+                <div class='approval-field'>
+                    <span class='approval-label'>Date:</span>
+                    <span class='approval-value'>{{ ed_signature.action_date if ed_signature else current_date }}</span>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+<script>window.addEventListener('load', function() { window.print(); });</script>
+</body>
+</html>

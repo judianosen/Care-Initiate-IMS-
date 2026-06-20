@@ -1,0 +1,24 @@
+id,title,department,project,requested_by,status,total_estimated,notes,created_at,updated_at,main_account_code,main_account_name,sub_account_code,sub_account_name,procurement_method
+1,procurement of office space,Admin,HEALTH,Jude Oko-Oboh,Approved,6000000.0,,2026-04-08 16:45:32,2026-04-08 16:46:09,,,,,RFQ
+2,Test Request,Ops,,Admin,Rejected,100.0,Test,2026-04-17 10:25:20,2026-04-17 12:02:01,,,,,RFQ
+3,Office Supplies,Operation,MAX-CONSTRUCTION LTD,Adam Aminu,Approved,300000.0,"Office supplies for the month February, 2026",2026-04-17 11:45:11,2026-04-17 12:28:32,2000,Operational Expenses,2100,Office Supplies,RFQ
+4,Office Supplies,Operation,MAX-CONSTRUCTION LTD,Adam Aminu,Approved,50000.0,"Office Supplies for the months of January to March, 2026",2026-04-17 12:55:11,2026-04-17 12:55:39,2000,Operational Expenses,2100,Office Supplies,RFQ
+5,Office supplies,Operation,MAX-CONSTRUCTION LTD,Adam Aminu,RFQs Sent,70000.0,"Office Suppliers for the month of March, 2026",2026-04-17 13:25:35,2026-04-17 14:09:07,2000,Operational Expenses,2100,Office Supplies,RFQ
+6,Car Hire,Logistics,MAX-CONSTRUCTION LTD,Idris Ango,RFQs Sent,700000.0,"Car Hire for the month of April, 2025",2026-04-17 14:16:35,2026-04-17 14:16:58,4000,Operational Expenses,4100,Car Hire and maintenance,RFQ
+7,Office,Operation,HEALTH,Ali Mohammed Abdullahi,RFQs Sent,20000.0,,2026-04-17 14:40:47,2026-04-17 14:41:49,G.,Operations,G.1,Office Supplies,RFQ
+8,Office Supplies,Operation,HEALTH,Ali Mohammed Abdullahi,RFQs Sent,20000.0,"Office supplies A.4 for the month of January, 2026",2026-04-17 14:43:35,2026-04-17 14:44:06,G.,Operations,G.1,Office Supplies,RFQ
+9,Office Supplies,Operation,MAX-CONSTRUCTION LTD,Ali Mohammed Abdullahi,RFQs Sent,20000.0,Office supplies,2026-04-17 17:57:47,2026-04-17 17:58:06,2000,Operational Expenses,2100,Office Supplies,RFQ
+10,office supplies,Operation,MAX-CONSTRUCTION LTD,Idris Ango,RFQs Sent,20000.0,Office Supplies,2026-04-19 11:37:45,2026-04-19 11:38:20,2000,Operational Expenses,2100,Office Supplies,RFQ
+11,Office Supplies,Operation,MAX-CONSTRUCTION LTD,Ali Mohammed Abdullahi,RFQs Sent,20000.0,"March, 2026",2026-04-19 14:59:23,2026-04-19 14:59:38,2000,Operational Expenses,2100,Office Supplies,RFQ
+12,Office Supplies,Operation,MAX-CONSTRUCTION LTD,Ali Mohammed Abdullahi,RFQs Sent,20000.0,"May, 2026",2026-04-19 15:46:30,2026-04-19 15:47:02,2000,Operational Expenses,2100,Office Supplies,RFQ
+13,Office Supplies,Operation,MAX-CONSTRUCTION LTD,Idris Ango,RFQs Sent,200000.0,"march,2026",2026-04-19 17:59:01,2026-04-19 17:59:35,2000,Operational Expenses,2100,Office Supplies,RFQ
+14,Office Supplies,Operation,MAX-CONSTRUCTION LTD,Idris Ango,RFQs Sent,20000.0,Jan 2026,2026-04-19 18:48:18,2026-04-19 18:48:50,2000,Operational Expenses,2100,Office Supplies,RFQ
+15,Office Supply,Operation,MAX-CONSTRUCTION LTD,Idris Ango,RFQs Sent,20000.0,Note,2026-04-19 20:15:58,2026-04-19 20:22:50,2000,Operational Expenses,2100,Office Supplies,RFQ
+16,Office Expenses,Operation,MAX-CONSTRUCTION LTD,Idris Ango,Rejected,20000.0,"Jan, 2026",2026-04-20 06:15:20,2026-04-20 06:15:24,2000,Operational Expenses,11000,MAX Construction,RFQ
+17,Office Supplies,Operation,MAX-CONSTRUCTION LTD,Idris Ango,RFQs Sent,20000.0,"Feb, 2026",2026-04-20 06:16:28,2026-04-20 06:17:08,2000,Operational Expenses,11000,MAX Construction,RFQ
+18,Office Supply,Operation,MAX-CONSTRUCTION LTD,Idris Ango,RFQs Sent,20000.0,"Jan, 2026",2026-04-20 09:43:30,2026-04-20 09:44:12,2000,Operational Expenses,2100,Office Supplies,RFQ
+19,Generator Maintenance,Operation,MAX-CONSTRUCTION LTD,Amano Adam,RFQs Sent,0.0,"Generator Maintenance April, 2026",2026-04-27 09:01:03,2026-04-27 09:02:19,G.,Operations,G.2,Generator maintenance,RFQ
+20,Office Generator Maintenance,Operation,MAX-CONSTRUCTION LTD,Amano Adam,RFQs Sent,0.0,Maintenance of Office Generator,2026-04-27 14:30:20,2026-04-27 14:30:57,G.,Operations,G.2,Generator maintenance,RFQ
+21,Generator maintenance,Operation,MAX-CONSTRUCTION LTD,Amano Adam,RFQs Sent,0.0,Generator Running Cost,2026-04-27 14:38:06,2026-04-27 14:38:40,G.,Operations,G.2,Generator maintenance,RFQ
+22,Office maintenance,Operation,MAX-CONSTRUCTION LTD,Amano Adam,RFQs Sent,0.0,Repair of Office,2026-04-27 15:00:45,2026-04-27 15:01:25,3000,Operational Expenses,3100,Office Maintenance,RFQ
+23,Generator Maintenance,Program,HEALTH,Adam Aminu,rfqs sent,0.0,,2026-05-25 15:17:26,2026-05-25 15:18:37,3000,Operational Expenses,3100,Office Maintenance,RFQ

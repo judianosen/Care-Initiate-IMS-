@@ -1,0 +1,97 @@
+{% extends "base.html" %}
+{% block title %}Purchase Order Details - CARE Initiative{% endblock %}
+
+{% block content %}
+<div class="container-fluid mt-4">
+    <div class="row mb-4">
+        <div class="col-md-8">
+            <h2><i class="bi bi-receipt"></i> Purchase Order PO-{{ purchase_order.id }}</h2>
+            <p class="text-muted">Review purchase order details and track receipt.</p>
+        </div>
+        <div class="col-md-4 text-end">
+            <a href="/procurement/purchase-orders" class="btn btn-outline-secondary btn-lg"><i class="bi bi-arrow-left"></i> Back to POs</a>
+        </div>
+    </div>
+
+    <div class="row">
+        <div class="col-lg-8">
+            <div class="card shadow-sm border-0 mb-4">
+                <div class="card-body">
+                    <p class="mb-1"><strong>Request:</strong> {% if purchase_order.request_title %}<a href="/procurement/requests/{{ purchase_order.procurement_request_id }}">{{ purchase_order.request_title }}</a>{% else %}—{% endif %}</p>
+                    <p class="mb-1"><strong>Vendor:</strong> {{ purchase_order.vendor_name or '—' }}</p>
+                    <p class="mb-1"><strong>Vendor TIN:</strong> {{ purchase_order.vendor_tin or '—' }}</p>
+                    <p class="mb-1"><strong>Project:</strong> {{ purchase_order.project or '—' }}</p>
+                    <p class="mb-1"><strong>Delivery Date:</strong> {{ purchase_order.delivery_date or '—' }}</p>
+                    <p class="mb-1"><strong>Status:</strong> {{ purchase_order.status }}</p>
+                    <p class="mb-1"><strong>Total Amount:</strong> ₦{{ "%.2f"|format(purchase_order.total_amount or 0) }}</p>
+                    <p class="mb-1"><strong>Stamp Duty (0.75%):</strong> ₦{{ "%.2f"|format(purchase_order.stamp_duty or ((purchase_order.total_amount or 0) * 0.0075)) }}</p>
+                    <p class="mb-1"><strong>Terms:</strong> {{ purchase_order.terms or 'Goods must be supplied in full and on time, with all specifications met. Payment will be made after inspection and acceptance. Any defects or delays are the supplier’s responsibility, and all deliverables must comply with organisational procurement policies.' }}</p>
+                    <p><strong>Notes:</strong><br>{{ purchase_order.notes or 'No notes provided.' }}</p>
+                </div>
+            </div>
+
+            <div class="card shadow-sm border-0">
+                <div class="card-header bg-light">
+                    <h5 class="mb-0">Ordered Items</h5>
+                </div>
+                <div class="table-responsive">
+                    <table class="table table-bordered mb-0">
+                        <thead class="table-light">
+                            <tr>
+                                <th>Description</th>
+                                <th>Quantity</th>
+                                <th>Unit Cost</th>
+                                <th>Total Cost</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for item in items %}
+                            <tr>
+                                <td>{{ item.description }}</td>
+                                <td>{{ item.quantity }}</td>
+                                <td>₦{{ "%.2f"|format(item.unit_cost or 0) }}</td>
+                                <td>₦{{ "%.2f"|format(item.total_cost or 0) }}</td>
+                            </tr>
+                            {% else %}
+                            <tr>
+                                <td colspan="4" class="text-center">No purchase order items available.</td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-lg-4">
+            <div class="card shadow-sm border-0 mb-3">
+                <div class="card-header bg-light">
+                    <h5 class="mb-0">Actions</h5>
+                </div>
+                <div class="card-body">
+                    {% if purchase_order.status != 'Received' %}
+                    <form action="/procurement/purchase-orders/{{ purchase_order.id }}/receive" method="POST">
+                        <button class="btn btn-success w-100 mb-2">Mark as Received</button>
+                    </form>
+                    {% endif %}
+                    <a href="/procurement/grn/{{ purchase_order.id }}" class="btn btn-info w-100 mb-2"><i class="bi bi-box-seam"></i> Goods Received Note</a>
+                    <a href="/procurement/purchase-orders/{{ purchase_order.id }}/print" class="btn btn-primary w-100 mb-2">Print Purchase Order</a>
+                    <a href="/procurement/purchase-orders/{{ purchase_order.id }}/contract" class="btn btn-outline-primary w-100 mb-2">Print Contract</a>
+                    <a href="/procurement/purchase-orders/{{ purchase_order.id }}/regret-letter" class="btn btn-outline-warning w-100 mb-2">Print Regret Letter</a>
+                    <a href="/procurement/purchase-orders/{{ purchase_order.id }}/requisition" class="btn btn-outline-info w-100 mb-2">Purchase Requisition</a>
+                    <a href="/procurement/purchase-orders" class="btn btn-outline-secondary w-100">Back to POs</a>
+                </div>
+            </div>
+            <div class="card shadow-sm border-0">
+                <div class="card-header bg-light">
+                    <h5 class="mb-0">Contract Status</h5>
+                </div>
+                <div class="card-body">
+                    <p class="mb-1"><strong>Contract Prepared:</strong> {{ 'Yes' if purchase_order.contract_prepared == 1 else 'No' }}</p>
+                    <p class="mb-0"><strong>Regret Letter Generated:</strong> {{ 'Yes' if purchase_order.regret_letter_generated == 1 else 'No' }}</p>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

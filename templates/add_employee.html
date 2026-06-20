@@ -1,0 +1,246 @@
+{% extends "base.html" %}
+
+{% block title %}Add Employee - CARE Initiative IMS{% endblock %}
+
+{% block content %}
+<div class="container-fluid mt-4">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <h2 class="mb-0">Add New Employee</h2>
+        <a href="/employees" class="btn btn-secondary">
+            <i class="fas fa-arrow-left"></i> Back to Employees
+        </a>
+    </div>
+
+    <div class="row">
+        <div class="col-md-8">
+            <div class="card">
+                <div class="card-header">
+                    <h5 class="mb-0">Employee Information</h5>
+                </div>
+                <div class="card-body">
+                    {% if error %}
+                        <div class="alert alert-danger">
+                            <i class="fas fa-exclamation-triangle"></i> {{ error }}
+                        </div>
+                    {% endif %}
+                    {% if success %}
+                        <div class="alert alert-success">
+                            {{ success }}
+                        </div>
+                    {% endif %}
+
+                    <form method="post" enctype="multipart/form-data">
+                        <div class="row">
+                            <div class="col-md-6 mb-3">
+                                <label for="employee_id" class="form-label">Employee ID *</label>
+                                <input type="text" class="form-control" id="employee_id" name="employee_id" required value="{{ form_data.employee_id or '' }}">
+                            </div>
+                            <div class="col-md-6 mb-3">
+                                <label for="employment_type" class="form-label">Employment Type</label>
+                                <select class="form-select" id="employment_type" name="employment_type">
+                                    <option value="full-time" {% if form_data.employment_type == 'full-time' %}selected{% endif %}>Full Time</option>
+                                    <option value="part-time" {% if form_data.employment_type == 'part-time' %}selected{% endif %}>Part Time</option>
+                                    <option value="contract" {% if form_data.employment_type == 'contract' %}selected{% endif %}>Contract</option>
+                                    <option value="intern" {% if form_data.employment_type == 'intern' %}selected{% endif %}>Intern</option>
+                                </select>
+                            </div>
+                        </div>
+
+                        <div class="row">
+                            <div class="col-md-6 mb-3">
+                                <label for="first_name" class="form-label">First Name *</label>
+                                <input type="text" class="form-control" id="first_name" name="first_name" required value="{{ form_data.first_name or '' }}">
+                            </div>
+                            <div class="col-md-6 mb-3">
+                                <label for="last_name" class="form-label">Last Name *</label>
+                                <input type="text" class="form-control" id="last_name" name="last_name" required value="{{ form_data.last_name or '' }}">
+                            </div>
+                        </div>
+
+                        <div class="row">
+                            <div class="col-md-6 mb-3">
+                                <label for="email" class="form-label">Email</label>
+                                <input type="email" class="form-control" id="email" name="email" value="{{ form_data.email or '' }}">
+                            </div>
+                            <div class="col-md-6 mb-3">
+                                <label for="phone" class="form-label">Phone</label>
+                                <input type="tel" class="form-control" id="phone" name="phone" value="{{ form_data.phone or '' }}">
+                            </div>
+                        </div>
+
+                        <div class="row">
+                            <div class="col-md-6 mb-3">
+                                <label for="username" class="form-label">Username *</label>
+                                <input type="text" class="form-control" id="username" name="username" required value="{{ form_data.username or '' }}">
+                            </div>
+                            <div class="col-md-6 mb-3">
+                                <label for="password" class="form-label">Password *</label>
+                                <input type="password" class="form-control" id="password" name="password" required>
+                            </div>
+                        </div>
+
+                        <div class="row">
+                            <div class="col-md-6 mb-3">
+                                <label for="date_of_birth" class="form-label">Date of Birth</label>
+                                <input type="date" class="form-control" id="date_of_birth" name="date_of_birth" value="{{ form_data.date_of_birth or '' }}">
+                            </div>
+                            <div class="col-md-6 mb-3">
+                                <label for="hire_date" class="form-label">Hire Date *</label>
+                                <input type="date" class="form-control" id="hire_date" name="hire_date" required value="{{ form_data.hire_date or '' }}">
+                            </div>
+                        </div>
+
+                        <div class="row">
+                            <div class="col-md-6 mb-3">
+                                <label for="department" class="form-label">Department</label>
+                                <input type="text" class="form-control" id="department" name="department" value="{{ form_data.department or '' }}">
+                            </div>
+                            <div class="col-md-6 mb-3">
+                                <label for="position" class="form-label">Designation</label>
+                                <input type="text" class="form-control" id="position" name="position" value="{{ form_data.position or '' }}">
+                            </div>
+                        </div>
+
+                        <div class="row">
+                            <div class="col-md-4 mb-3">
+                                <label for="level" class="form-label">Level</label>
+                                <input type="text" class="form-control" id="level" name="level" value="{{ form_data.level or '' }}">
+                            </div>
+                            <div class="col-md-4 mb-3">
+                                <label for="actual_start_date_of_contract" class="form-label">Actual Start Date of Contract</label>
+                                <input type="date" class="form-control" id="actual_start_date_of_contract" name="actual_start_date_of_contract" value="{{ form_data.actual_start_date_of_contract or '' }}">
+                            </div>
+                            <div class="col-md-4 mb-3">
+                                <label for="actual_end_date_of_contract" class="form-label">Actual End Date of Contract</label>
+                                <input type="date" class="form-control" id="actual_end_date_of_contract" name="actual_end_date_of_contract" value="{{ form_data.actual_end_date_of_contract or '' }}">
+                            </div>
+                        </div>
+
+                        <div class="row">
+                            <div class="col-md-4 mb-3">
+                                <label for="days_worked" class="form-label">No of Days Worked</label>
+                                <input type="number" class="form-control" id="days_worked" name="days_worked" step="0.01" min="0" value="{{ form_data.days_worked or '' }}">
+                            </div>
+                        </div>
+
+                        <div class="mb-3">
+                            <label for="basic_salary" class="form-label">Basic Salary (₦) *</label>
+                            <input type="number" class="form-control" id="basic_salary" name="basic_salary" step="0.01" min="0" required value="{{ form_data.basic_salary or '' }}">
+                        </div>
+
+                        <div class="mb-3">
+                            <label for="address" class="form-label">Address</label>
+                            <textarea class="form-control" id="address" name="address" rows="3">{{ form_data.address or '' }}</textarea>
+                        </div>
+
+                        <h5 class="mt-4 mb-3">Banking Information</h5>
+                        <div class="row">
+                            <div class="col-md-6 mb-3">
+                                <label for="bank_name" class="form-label">Bank Name</label>
+                                <input type="text" class="form-control" id="bank_name" name="bank_name" value="{{ form_data.bank_name or '' }}">
+                            </div>
+                            <div class="col-md-6 mb-3">
+                                <label for="bank_account_number" class="form-label">Account Number</label>
+                                <input type="text" class="form-control" id="bank_account_number" name="bank_account_number" value="{{ form_data.bank_account_number or '' }}">
+                            </div>
+                        </div>
+
+                        <div class="mb-3">
+                            <label for="bank_account_name" class="form-label">Account Name</label>
+                            <input type="text" class="form-control" id="bank_account_name" name="bank_account_name" value="{{ form_data.bank_account_name or '' }}">
+                        </div>
+
+                        <h5 class="mt-4 mb-3">Additional Information</h5>
+                        <div class="row mb-3">
+                            <div class="col-md-6">
+                                <label for="passport_photo" class="form-label">Passport Photo</label>
+                                <input type="file" class="form-control" id="passport_photo" name="passport_photo" accept="image/jpeg,image/png,image/gif,image/webp">
+                                <div class="form-text">Optional. Upload a JPG, PNG, GIF or WebP image.</div>
+                            </div>
+                            <div class="col-md-6 d-flex align-items-center">
+                                <div id="passportPreview" style="width:120px;height:140px;border:1px solid #ddd;border-radius:6px;display:flex;align-items:center;justify-content:center;overflow:hidden;background:#f8fafc;margin-left:12px;">
+                                    <span class="small text-muted">No photo</span>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="row">
+                            <div class="col-md-6 mb-3">
+                                <label for="tax_id" class="form-label">Tax ID</label>
+                                <input type="text" class="form-control" id="tax_id" name="tax_id" value="{{ form_data.tax_id or '' }}">
+                            </div>
+                            <div class="col-md-6 mb-3">
+                                <label for="pension_fund" class="form-label">Pension Fund</label>
+                                <input type="text" class="form-control" id="pension_fund" name="pension_fund" value="{{ form_data.pension_fund or '' }}">
+                            </div>
+                        </div>
+
+                        <h5 class="mt-4 mb-3">Emergency Contact</h5>
+                        <div class="row">
+                            <div class="col-md-6 mb-3">
+                                <label for="emergency_contact_name" class="form-label">Contact Name</label>
+                                <input type="text" class="form-control" id="emergency_contact_name" name="emergency_contact_name" value="{{ form_data.emergency_contact_name or '' }}">
+                            </div>
+                            <div class="col-md-6 mb-3">
+                                <label for="emergency_contact_phone" class="form-label">Contact Phone</label>
+                                <input type="text" class="form-control" id="emergency_contact_phone" name="emergency_contact_phone" value="{{ form_data.emergency_contact_phone or '' }}">
+                            </div>
+                        </div>
+
+                        <div class="d-flex gap-2">
+                            <button type="submit" class="btn btn-primary">
+                                <i class="fas fa-save"></i> Save Employee
+                            </button>
+                            <a href="/employees" class="btn btn-secondary">Cancel</a>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-4">
+            <div class="card">
+                <div class="card-header">
+                    <h5 class="mb-0">Help & Tips</h5>
+                </div>
+                <div class="card-body">
+                    <h6>Employee ID</h6>
+                    <p class="small text-muted">Use a unique identifier for each employee (e.g., EMP001, NGO-001).</p>
+
+                    <h6>Basic Salary</h6>
+                    <p class="small text-muted">Enter the monthly basic salary. Additional allowances and deductions can be configured separately.</p>
+
+                    <h6>Required Fields</h6>
+                    <p class="small text-muted">Fields marked with * are required. You can fill in other details later.</p>
+
+                    <h6>Banking Information</h6>
+                    <p class="small text-muted">Required for salary payments. Ensure account details are accurate.</p>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+<script>
+    const passportInput = document.getElementById('passport_photo');
+    const passportPreview = document.getElementById('passportPreview');
+    if (passportInput && passportPreview) {
+        passportInput.addEventListener('change', function (e) {
+            const f = e.target.files[0];
+            if (!f) {
+                passportPreview.innerHTML = '<span class="small text-muted">No photo</span>';
+                return;
+            }
+            const reader = new FileReader();
+            reader.onload = function (ev) {
+                passportPreview.innerHTML = '';
+                const img = document.createElement('img');
+                img.src = ev.target.result;
+                img.style.width = '100%';
+                img.style.height = '100%';
+                img.style.objectFit = 'cover';
+                passportPreview.appendChild(img);
+            };
+            reader.readAsDataURL(f);
+        });
+    }
+</script>
+{% endblock %}

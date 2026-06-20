@@ -1,0 +1,30 @@
+{% extends "layout.html" %}
+
+{% block title %}Database Statistics - NGO Accounting{% endblock %}
+
+{% block content %}
+<div class="container-fluid">
+    <div class="row">
+        <div class="col-12">
+            <div class="card">
+                <div class="card-header">
+                    <h3 class="card-title">
+                        <i class="fas fa-chart-bar"></i> Database Statistics
+                    </h3>
+                </div>
+                <div class="card-body">
+                    {% if error %}
+                    <div class="alert alert-danger">
+                        <i class="fas fa-exclamation-triangle"></i> {{ error }}
+                    </div>
+                    {% else %}
+                    <p>Database statistics will be displayed here.</p>
+                    <p>Database size: {{ stats.database_info.file_size_mb }} MB</p>
+                    <p>Number of tables: {{ stats.table_stats|length }}</p>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

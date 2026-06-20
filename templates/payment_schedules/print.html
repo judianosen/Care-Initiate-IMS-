@@ -1,0 +1,61 @@
+{% extends "base.html" %}
+
+{% block title %}{{ schedule_title }} - {{ payroll_period }}{% endblock %}
+
+{% block content %}
+<div class="container">
+  <div class="text-center mb-3">
+    <img src="/static/logo.png" alt="Org Logo" style="max-height:80px;">
+    <h2>{{ org_name or 'Organization Name' }}</h2>
+    <h5 class="text-muted">{{ schedule_title }}</h5>
+    <div class="text-muted">Payroll: {{ payroll_period }} &middot; Generated: {{ generated_date }}</div>
+  </div>
+
+  <div class="table-responsive">
+    <table class="table table-sm table-bordered">
+      <thead>
+        <tr>
+          {% for col in columns %}
+            <th>{{ col }}</th>
+          {% endfor %}
+        </tr>
+      </thead>
+      <tbody>
+        {% for r in rows %}
+          <tr>
+            {% for c in columns %}
+              <td>{{ r.get(c, '—') }}</td>
+            {% endfor %}
+          </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+
+  <div class="d-flex justify-content-between mt-3">
+    <div>
+      <p><strong>Total Employees:</strong> {{ total_employees }}</p>
+    </div>
+    <div>
+      <p><strong>{{ totals_label }}:</strong> {{ totals_value }}</p>
+    </div>
+  </div>
+
+  <div style="margin-top:40px">
+    <div style="width: 60%; display: inline-block;">
+      <p>Prepared by: ________________________</p>
+      <p>Date: _______________________________</p>
+    </div>
+    <div style="width: 35%; display: inline-block; float: right; text-align: center;">
+      <p>Authorized Signature</p>
+      <p style="margin-top: 48px">__________________________</p>
+    </div>
+  </div>
+</div>
+
+<style>
+@media print {
+  @page { size: A4 portrait; margin: 0.5in }
+}
+</style>
+{% endblock %}

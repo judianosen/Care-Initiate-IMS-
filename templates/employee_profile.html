@@ -1,0 +1,337 @@
+{% extends "base.html" %}
+
+{% block title %}{{ employee.first_name }} {{ employee.last_name }} - Employee Profile{% endblock %}
+
+{% block content %}
+<div class="container-fluid mt-4">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <div>
+            <h2 class="mb-0">Employee Profile</h2>
+            <p class="text-muted mb-0">Overview, salary structure, and payroll history for {{ employee.first_name }} {{ employee.last_name }}.</p>
+        </div>
+        <div>
+            <a href="/employees" class="btn btn-secondary me-2">
+                <i class="fas fa-arrow-left"></i> Back to Employees
+            </a>
+            <a href="/edit-employee/{{ employee.employee_id }}" class="btn btn-primary me-2">
+                <i class="fas fa-edit"></i> Edit Employee
+            </a>
+            <a href="/employee-salary/{{ employee.employee_id }}" class="btn btn-info me-2">
+                <i class="fas fa-money-bill-wave"></i> Salary Structure
+            </a>
+            <a href="/portal/timesheet?employee_id={{ employee.employee_id }}" class="btn btn-outline-success me-2">
+                <i class="fas fa-calendar-check"></i> Timesheet
+            </a>
+            <a href="/portal/attendance?employee_id={{ employee.employee_id }}" class="btn btn-outline-warning me-2">
+                <i class="fas fa-user-clock"></i> Attendance & Leave
+            </a>
+            <a href="/logout" class="btn btn-outline-danger">
+                <i class="fas fa-sign-out-alt"></i> Logout
+            </a>
+        </div>
+    </div>
+
+    <div class="row mb-4">
+        <div class="col-md-4">
+            <div class="card mb-4 text-center">
+                <div class="card-header">
+                    <h5 class="mb-0">Passport Photo</h5>
+                </div>
+                <div class="card-body">
+                    {% if employee.passport_photo %}
+                    <img src="{{ employee.passport_photo }}" alt="Passport photo for {{ employee.first_name }} {{ employee.last_name }}" class="img-fluid rounded mb-3" style="max-height: 320px; object-fit: cover;">
+                    {% else %}
+                    <div class="border rounded p-4 d-inline-flex align-items-center justify-content-center" style="width: 220px; height: 280px;">
+                        <i class="fas fa-user fa-3x text-muted"></i>
+                    </div>
+                    <p class="text-muted mt-3 mb-0">No passport photo available.</p>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+        <div class="col-md-8">
+            <div class="card mb-4">
+                <div class="card-header">
+                    <h5 class="mb-0">Personal & Employment Details</h5>
+                </div>
+                <div class="card-body">
+                    <div class="row g-3">
+                        <div class="col-md-6">
+                            <strong>Employee ID</strong>
+                            <p>{{ employee.employee_id }}</p>
+                        </div>
+                        <div class="col-md-6">
+                            <strong>Full Name</strong>
+                            <p>{{ employee.full_name or employee.first_name ~ ' ' ~ employee.last_name }}</p>
+                        </div>
+                        <div class="col-md-6">
+                            <strong>Department</strong>
+                            <p>{{ employee.department or 'Not specified' }}</p>
+                        </div>
+                        <div class="col-md-6">
+                            <strong>Designation</strong>
+                            <p>{{ employee.position or employee.designation or 'Not specified' }}</p>
+                        </div>
+                        <div class="col-md-6">
+                            <strong>Employment Type</strong>
+                            <p>{{ employee.employment_type or 'Not specified' }}</p>
+                        </div>
+                        <div class="col-md-6">
+                            <strong>Hire Date</strong>
+                            <p>{{ employee.hire_date or 'Not specified' }}</p>
+                        </div>
+                        <div class="col-md-6">
+                            <strong>Date of Birth</strong>
+                            <p>{{ employee.date_of_birth or 'Not specified' }}</p>
+                        </div>
+                        <div class="col-md-6">
+                            <strong>Passport Holder</strong>
+                            <p>{{ employee.emergency_contact_name or 'Not specified' }}</p>
+                        </div>
+                        <div class="col-md-6">
+                            <strong>Email</strong>
+                            <p>{{ employee.email or 'Not specified' }}</p>
+                        </div>
+                        <div class="col-md-6">
+                            <strong>Phone</strong>
+                            <p>{{ employee.phone or 'Not specified' }}</p>
+                        </div>
+                        <div class="col-md-6">
+                            <strong>Address</strong>
+                            <p>{{ employee.address or 'Not specified' }}</p>
+                        </div>
+                        <div class="col-md-6">
+                            <strong>Passport Holder</strong>
+                            <p>{{ employee.emergency_contact_name or 'Not specified' }}</p>
+                        </div>
+                        <div class="col-md-6">
+                            <strong>Emergency Contact</strong>
+                            <p>{{ employee.emergency_contact_name or 'Not specified' }}</p>
+                        </div>
+                        <div class="col-md-6">
+                            <strong>Emergency Phone</strong>
+                            <p>{{ employee.emergency_contact_phone or 'Not specified' }}</p>
+                        </div>
+                        <div class="col-md-6">
+                            <strong>Basic Salary</strong>
+                            <p>{{ "{:,.2f}".format(employee.basic_salary) | format_currency }}</p>
+                        </div>
+                        <div class="col-md-6">
+                            <strong>Monthly Salary</strong>
+                            <p>{{ "{:,.2f}".format(employee.monthly_salary or employee.basic_salary) | format_currency }}</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="card mb-4">
+                <div class="card-header">
+                    <h5 class="mb-0">Timesheet, Attendance & Payroll Summary</h5>
+                </div>
+                <div class="card-body">
+                    <div class="row g-3">
+                        <div class="col-md-4">
+                            <strong>Total Work Days</strong>
+                            <p>{{ timesheet_summary.total_days }}</p>
+                        </div>
+                        <div class="col-md-4">
+                            <strong>Total Hours</strong>
+                            <p>{{ "{:,.2f}".format(timesheet_summary.total_hours) }}</p>
+                        </div>
+                        <div class="col-md-4">
+                            <strong>Approved Entries</strong>
+                            <p>{{ timesheet_summary.approved_entries }}</p>
+                        </div>
+                        <div class="col-md-4">
+                            <strong>Present Days</strong>
+                            <p>{{ timesheet_summary.present_days }}</p>
+                        </div>
+                        <div class="col-md-4">
+                            <strong>Absent Days</strong>
+                            <p>{{ timesheet_summary.absent_days }}</p>
+                        </div>
+                        <div class="col-md-4">
+                            <strong>Pending Timesheets</strong>
+                            <p>{{ timesheet_summary.pending_entries }}</p>
+                        </div>
+                        <div class="col-md-4">
+                            <strong>Payroll Runs</strong>
+                            <p>{{ payroll_totals.total_runs }}</p>
+                        </div>
+                        <div class="col-md-4">
+                            <strong>Total Gross Paid</strong>
+                            <p>{{ "{:,.2f}".format(payroll_totals.total_gross) | format_currency }}</p>
+                        </div>
+                        <div class="col-md-4">
+                            <strong>Total Net Paid</strong>
+                            <p>{{ "{:,.2f}".format(payroll_totals.total_net) | format_currency }}</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="card mb-4">
+                <div class="card-header">
+                    <h5 class="mb-0">Banking & Tax Information</h5>
+                </div>
+                <div class="card-body">
+                    <div class="row g-3">
+                        <div class="col-md-6">
+                            <strong>Bank Name</strong>
+                            <p>{{ employee.bank_name or 'Not specified' }}</p>
+                        </div>
+                        <div class="col-md-6">
+                            <strong>Account Name</strong>
+                            <p>{{ employee.bank_account_name or 'Not specified' }}</p>
+                        </div>
+                        <div class="col-md-6">
+                            <strong>Account Number</strong>
+                            <p>{{ employee.bank_account_number or 'Not specified' }}</p>
+                        </div>
+                        <div class="col-md-6">
+                            <strong>Tax ID</strong>
+                            <p>{{ employee.tax_id or 'Not specified' }}</p>
+                        </div>
+                        <div class="col-md-6">
+                            <strong>Pension Fund</strong>
+                            <p>{{ employee.pension_fund or 'Not specified' }}</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="card">
+                <div class="card-header d-flex justify-content-between align-items-center">
+                    <h5 class="mb-0">Payroll History</h5>
+                    <a href="/payroll-reports" class="btn btn-sm btn-outline-primary">View All Payroll Reports</a>
+                </div>
+                <div class="card-body">
+                    {% if payroll_history %}
+                    <div class="table-responsive">
+                        <table class="table table-striped">
+                            <thead>
+                                <tr>
+                                    <th>Period</th>
+                                    <th>Pay Date</th>
+                                    <th>Status</th>
+                                    <th>Gross</th>
+                                    <th>Net</th>
+                                    <th>PAYE</th>
+                                    <th>Pension</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for run in payroll_history %}
+                                <tr>
+                                    <td>{{ run.payroll_period }}</td>
+                                    <td>{{ run.pay_date }}</td>
+                                    <td>
+                                        <span class="badge bg-{{ 'success' if run.status == 'paid' else 'warning' if run.status == 'processed' else 'secondary' }}">
+                                            {{ run.status.title() }}
+                                        </span>
+                                    </td>
+                                    <td class="text-end">{{ "{:,.2f}".format(run.gross_salary) | format_currency }}</td>
+                                    <td class="text-end">{{ "{:,.2f}".format(run.net_salary) | format_currency }}</td>
+                                    <td class="text-end">{{ "{:,.2f}".format(run.paye) | format_currency }}</td>
+                                    <td class="text-end">{{ "{:,.2f}".format(run.pension) | format_currency }}</td>
+                                </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                    {% else %}
+                    <div class="alert alert-info mb-0">
+                        No payroll runs found for this employee.
+                    </div>
+                    {% endif %}
+                </div>
+            </div>
+
+            <div class="card mb-4">
+                <div class="card-header">
+                    <h5 class="mb-0">Leave Request Summary</h5>
+                </div>
+                <div class="card-body">
+                    {% if leave_requests %}
+                    <ul class="list-group list-group-flush">
+                        {% for leave in leave_requests[:5] %}
+                        <li class="list-group-item">
+                            <div class="d-flex justify-content-between align-items-start">
+                                <div>
+                                    <strong>{{ leave.leave_type or 'Leave' }}</strong>
+                                    <div class="small text-muted">{{ leave.start_date }} - {{ leave.end_date }}</div>
+                                    <div class="small text-muted">{{ leave.reason or 'No reason provided' }}</div>
+                                </div>
+                                <div class="text-end">
+                                    <span class="badge bg-{{ 'warning' if leave.status == 'pending' else 'success' if leave.status == 'approved' else 'danger' }}">
+                                        {{ leave.status.title() }}
+                                    </span>
+                                </div>
+                            </div>
+                        </li>
+                        {% endfor %}
+                    </ul>
+                    {% else %}
+                    <div class="alert alert-info mb-0">
+                        No leave requests yet.
+                    </div>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-4">
+            <div class="card">
+                <div class="card-header">
+                    <h5 class="mb-0">Salary Components</h5>
+                </div>
+                <div class="card-body">
+                    {% if salary_structure %}
+                    <div class="list-group">
+                        {% for component in salary_structure %}
+                        <div class="list-group-item d-flex justify-content-between align-items-start">
+                            <div>
+                                <strong>{{ component.component_name }}</strong>
+                                <div class="small text-muted">{{ component.component_type.title() }} • {{ component.effective_date }}</div>
+                            </div>
+                            <div class="text-end">
+                                {{ "{:,.2f}".format(component.amount) | format_currency }}
+                            </div>
+                        </div>
+                        {% endfor %}
+                    </div>
+                    {% else %}
+                    <p class="text-muted mb-0">No salary components assigned yet. Use the salary structure page to add allowances or deductions.</p>
+                    {% endif %}
+                </div>
+            </div>
+
+            <div class="card mt-4">
+                <div class="card-header">
+                    <h5 class="mb-0">Credential Document</h5>
+                </div>
+                <div class="card-body">
+                    {% if employee.credentials_file %}
+                    <p class="mb-3">Uploaded credentials file:</p>
+                    <a href="/uploads/{{ employee.credentials_file }}" class="btn btn-sm btn-outline-primary" target="_blank">View document</a>
+                    {% else %}
+                    <p class="text-muted">No credential file uploaded yet.</p>
+                    {% endif %}
+                    <div class="mt-3">
+                        <a href="/portal/credentials" class="btn btn-sm btn-outline-success w-100">Upload / Manage Credentials</a>
+                    </div>
+                </div>
+            </div>
+
+            <div class="card mt-4">
+                <div class="card-body text-center">
+                    <h5 class="card-title">Quick Actions</h5>
+                    <a href="/payroll-processing" class="btn btn-outline-success w-100 mb-2">Process Payroll</a>
+                    <a href="/payroll" class="btn btn-outline-primary w-100 mb-2">Payroll Dashboard</a>
+                    <a href="/employee-salary/{{ employee.employee_id }}" class="btn btn-outline-info w-100">Manage Salary Structure</a>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

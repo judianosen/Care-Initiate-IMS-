@@ -1,0 +1,9 @@
+{% extends "layout.html" %}
+
+{% block content %}
+  <h2>QR Login</h2>
+  <p>{{ message }}</p>
+  <p>Employee: {{ employee.first_name }} {{ employee.last_name }} ({{ employee.employee_id }})</p>
+  <p>Please contact HR to link your account.</p>
+  <a href="/portal/login">Back to portal login</a>
+{% endblock %}

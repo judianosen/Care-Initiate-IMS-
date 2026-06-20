@@ -1,0 +1,22 @@
+(trapped) error reading bcrypt version
+Traceback (most recent call last):
+  File "C:\Python314\Lib\site-packages\passlib\handlers\bcrypt.py", line 620, in _load_backend_mixin
+    version = _bcrypt.__about__.__version__
+              ^^^^^^^^^^^^^^^^^
+AttributeError: module 'bcrypt' has no attribute '__about__'
+🔥 MAIN FILE IS RUNNING 🔥
+Initializing/Verifying database at: C:\Users\Administrator\Desktop\ngo_accounting_v7\ngo.db
+✓ Projects table exists with columns: {'code', 'end_date', 'id', 'start_date', 'budget', 'sector', 'project_name', 'donor', 'is_active'}
+✓ Table 'chart_of_accounts' exists
+✓ Table 'subaccounts' exists
+✓ Table 'transactions' exists
+✓ Table 'budgets' exists
+✓ Table 'expenses' exists
+✓ Table 'projects' exists
+Projects table columns: ['id', 'project_name', 'donor', 'start_date', 'end_date', 'is_active', 'code', 'sector', 'budget']
+✓ Projects table has 'project_name' column
+✓ Projects table READY with all columns
+Columns in transactions: ['id', 'date', 'pv_number', 'reference', 'description', 'type', 'amount', 'month', 'project', 'main_account', 'main_account_code', 'sub_account', 'sub_account_code', 'wht_applied', 'wht_rate', 'wht_amount', 'net_amount', 'vendor_tin', 'vendor_account_name', 'vendor_account_number', 'currency']
+⚠️ Password hash failed with passlib, falling back to sha256: password cannot be longer than 72 bytes, truncate manually if necessary (e.g. my_password[:72])
+hash= a44ca5d29f6dab4320ab986479fa985b2d584b11a7da934f7e80bb1449913a07
+verify= True

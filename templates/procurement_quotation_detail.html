@@ -1,0 +1,83 @@
+{% extends "base.html" %}
+{% block title %}Quotation Details - CARE Initiative{% endblock %}
+
+{% block content %}
+<div class="container-fluid mt-4">
+    <div class="row mb-4">
+        <div class="col-md-8">
+            <h2><i class="bi bi-file-earmark-arrow-up"></i> Quotation Details</h2>
+            <p class="text-muted">Review the quotation and proceed to create a purchase order.</p>
+        </div>
+        <div class="col-md-4 text-end">
+            <a href="/procurement/quotations" class="btn btn-outline-secondary btn-lg"><i class="bi bi-arrow-left"></i> Back to Quotations</a>
+        </div>
+    </div>
+
+    <div class="row">
+        <div class="col-lg-8">
+            <div class="card shadow-sm border-0 mb-4">
+                <div class="card-body">
+                    <p class="mb-1"><strong>Quotation Number:</strong> {{ quotation.quotation_number or '—' }}</p>
+                    <p class="mb-1"><strong>RFQ:</strong> {{ quotation.rfq_title or '—' }}</p>
+                    <p class="mb-1"><strong>Request:</strong> {{ quotation.request_title or '—' }}</p>
+                    <p class="mb-1"><strong>Vendor:</strong> {{ quotation.vendor_name or '—' }}</p>
+                    <p class="mb-1"><strong>Status:</strong> {{ quotation.status }}</p>
+                    <p class="mb-1"><strong>Total Amount:</strong> ₦{{ "%.2f"|format(quotation.total_amount or 0) }}</p>
+                    {% if quotation.document_path %}
+                    <p class="mb-1"><strong>Document:</strong> <a href="/{{ quotation.document_path }}" target="_blank" class="btn btn-sm btn-outline-primary"><i class="bi bi-download"></i> Download</a></p>
+                    {% endif %}
+                    <p><strong>Notes:</strong><br>{{ quotation.notes or 'No notes provided.' }}</p>
+                </div>
+            </div>
+
+            <div class="card shadow-sm border-0">
+                <div class="card-header bg-light">
+                    <h5 class="mb-0">Quoted Items</h5>
+                </div>
+                <div class="table-responsive">
+                    <table class="table table-bordered mb-0">
+                        <thead class="table-light">
+                            <tr>
+                                <th>Description</th>
+                                <th>Quantity</th>
+                                <th>Unit Cost</th>
+                                <th>Total Cost</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for item in items %}
+                            <tr>
+                                <td>{{ item.item_description }}</td>
+                                <td>{{ item.quantity }}</td>
+                                <td>₦{{ "%.2f"|format(item.unit_cost or 0) }}</td>
+                                <td>₦{{ "%.2f"|format(item.total_cost or 0) }}</td>
+                            </tr>
+                            {% else %}
+                            <tr>
+                                <td colspan="4" class="text-center">No quotation items available.</td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-lg-4">
+            <div class="card shadow-sm border-0">
+                <div class="card-header bg-light">
+                    <h5 class="mb-0">Actions</h5>
+                </div>
+                <div class="card-body">
+                    {% if quotation.evaluation_status == 'Approved' %}
+                    <a href="/procurement/purchase-orders/add?quotation_id={{ quotation.id }}" class="btn btn-primary w-100">Create Purchase Order</a>
+                    {% else %}
+                    <a href="/procurement/quotation-evaluations/add?quotation_id={{ quotation.id }}" class="btn btn-warning w-100">Evaluate Quotation</a>
+                    {% endif %}
+                    <a href="/procurement/quotations" class="btn btn-outline-secondary w-100 mt-2">Back to Quotations</a>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

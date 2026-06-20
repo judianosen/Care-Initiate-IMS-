@@ -1,0 +1,80 @@
+{% extends "base.html" %}
+{% block title %}Quotation Evaluations - CARE Initiative{% endblock %}
+
+{% block extra_head %}
+<style>
+@media print {
+    body * {
+        visibility: hidden;
+    }
+    .container-fluid, .container-fluid * {
+        visibility: visible;
+    }
+    .btn, .text-end {
+        display: none !important;
+    }
+    .table {
+        font-size: 12px;
+    }
+    h2 {
+        font-size: 18px;
+    }
+}
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="container-fluid mt-4">
+    <div class="row mb-4">
+        <div class="col-md-8">
+            <h2><i class="bi bi-list-check"></i> Quotation Evaluations</h2>
+            <p class="text-muted">Review all quotation evaluations and manage approval before creating purchase orders.</p>
+        </div>
+        <div class="col-md-4 text-end">
+            <button onclick="window.print()" class="btn btn-outline-primary btn-lg me-2"><i class="bi bi-printer"></i> Print</button>
+            <a href="/procurement/quotations" class="btn btn-outline-secondary btn-lg">Back to Quotations</a>
+        </div>
+    </div>
+
+    <div class="card shadow-sm border-0">
+        <div class="card-body">
+            <div class="table-responsive">
+                <table class="table table-bordered mb-0">
+                    <thead class="table-light">
+                        <tr>
+                            <th>Evaluation ID</th>
+                            <th>Quotation</th>
+                            <th>Vendor</th>
+                            <th>Status</th>
+                            <th>Recommendation</th>
+                            <th>Score</th>
+                            <th>Created</th>
+                            <th>Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for evaluation in evaluations %}
+                        <tr>
+                            <td>{{ evaluation.id }}</td>
+                            <td>{{ evaluation.quotation_number or '—' }}</td>
+                            <td>{{ evaluation.vendor_name or '—' }}</td>
+                            <td>{{ evaluation.status }}</td>
+                            <td>{{ evaluation.recommended or '—' }}</td>
+                            <td>{{ evaluation.score or '—' }}</td>
+                            <td>{{ evaluation.created_at }}</td>
+                            <td>
+                                <a href="/procurement/quotation-evaluations/{{ evaluation.id }}" class="btn btn-sm btn-primary">View</a>
+                            </td>
+                        </tr>
+                        {% else %}
+                        <tr>
+                            <td colspan="8" class="text-center">No evaluations found.</td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

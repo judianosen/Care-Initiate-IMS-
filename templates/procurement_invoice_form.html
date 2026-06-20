@@ -1,0 +1,60 @@
+{% extends "base.html" %}
+{% block title %}Create Invoice - CARE Initiative{% endblock %}
+
+{% block content %}
+<div class="container-fluid mt-4">
+    <div class="row justify-content-center">
+        <div class="col-lg-8">
+            <div class="card shadow-sm border-0">
+                <div class="card-header bg-primary text-white">
+                    <h4 class="mb-0">Create Invoice</h4>
+                </div>
+                <div class="card-body">
+                    {% if error %}
+                    <div class="alert alert-danger alert-dismissible fade show" role="alert">
+                        {{ error|safe }}
+                        <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+                    </div>
+                    {% endif %}
+
+                    <form method="post">
+                        <div class="row g-3">
+                            <div class="col-md-6">
+                                <label for="purchase_order_id" class="form-label">Received Purchase Order</label>
+                                <select id="purchase_order_id" name="purchase_order_id" class="form-select" required>
+                                    <option value="">— Select received PO —</option>
+                                    {% for po in purchase_orders %}
+                                    <option value="{{ po.id }}" {% if selected_po and selected_po.id == po.id %}selected{% endif %}>
+                                        PO-{{ po.id }}{% if po.vendor_name %} — {{ po.vendor_name }}{% endif %}
+                                    </option>
+                                    {% endfor %}
+                                </select>
+                            </div>
+                            <div class="col-md-6">
+                                <label for="invoice_number" class="form-label">Invoice Number</label>
+                                <input type="text" class="form-control" id="invoice_number" name="invoice_number" value="{{ form_data.invoice_number or '' }}">
+                            </div>
+                            <div class="col-md-6">
+                                <label for="due_date" class="form-label">Due Date</label>
+                                <input type="date" class="form-control" id="due_date" name="due_date" value="{{ form_data.due_date or '' }}">
+                            </div>
+                            <div class="col-md-6">
+                                <label for="amount" class="form-label">Amount</label>
+                                <input type="number" min="0" step="0.01" class="form-control" id="amount" name="amount" value="{{ form_data.amount or '' }}">
+                            </div>
+                            <div class="col-md-12">
+                                <label for="notes" class="form-label">Notes</label>
+                                <textarea class="form-control" id="notes" name="notes" rows="4">{{ form_data.notes or '' }}</textarea>
+                            </div>
+                        </div>
+
+                        <div class="mt-4 text-end">
+                            <button type="submit" class="btn btn-primary btn-lg">Create Invoice</button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,203 @@
+{% extends "base.html" %}
+{% block title %}Quotation Evaluation Details - CARE Initiative{% endblock %}
+
+{% block extra_head %}
+<style>
+@media print {
+    body * {
+        visibility: hidden;
+    }
+    .container-fluid, .container-fluid * {
+        visibility: visible;
+    }
+    .btn, .text-end {
+        display: none !important;
+    }
+    .table {
+        font-size: 10px;
+    }
+    h2, h5 {
+        font-size: 14px;
+    }
+    .card {
+        border: 1px solid #000 !important;
+        box-shadow: none !important;
+    }
+}
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="container-fluid mt-4">
+    <div class="row mb-4">
+        <div class="col-md-8">
+            <h2><i class="bi bi-file-earmark-text"></i> Quotation Evaluation</h2>
+            <p class="text-muted">View the details of the quotation evaluation and create a purchase order if approved.</p>
+        </div>
+        <div class="col-md-4 text-end">
+            <button onclick="window.print()" class="btn btn-outline-primary btn-lg me-2"><i class="bi bi-printer"></i> Print</button>
+            <a href="/procurement/quotation-evaluations" class="btn btn-outline-secondary btn-lg">Back to Evaluations</a>
+        </div>
+    </div>
+
+    <div class="row">
+        <div class="col-lg-8">
+            <div class="card shadow-sm border-0 mb-4">
+                <div class="card-body">
+                    <p class="mb-1"><strong>Quotation Number:</strong> {{ evaluation.quotation_number or '—' }}</p>
+                    <p class="mb-1"><strong>Vendor:</strong> {{ evaluation.vendor_name or '—' }}</p>
+                    <p class="mb-1"><strong>Status:</strong> {{ evaluation.status }}</p>
+                    <p class="mb-1"><strong>Recommendation:</strong> {{ evaluation.recommended or '—' }}</p>
+                    <p class="mb-1"><strong>Score:</strong> {{ evaluation.score or '—' }}</p>
+                    <p class="mb-1"><strong>Comments:</strong> {{ evaluation.comments or 'No comments provided.' }}</p>
+                </div>
+            </div>
+
+            <div class="card shadow-sm border-0 mb-4">
+                <div class="card-header bg-light">
+                    <h5 class="mb-0">Bid Comparison Across Suppliers</h5>
+                </div>
+                <div class="table-responsive">
+                    <table class="table table-bordered mb-0">
+                        <thead class="table-light">
+                            <tr>
+                                <th>Item Description</th>
+                                {% for quotation in request_quotations %}
+                                <th>{{ quotation.vendor_name or 'Vendor ' ~ quotation.vendor_id }}</th>
+                                {% endfor %}
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for row in comparison_rows %}
+                            <tr>
+                                <td>{{ row.description }}</td>
+                                {% for bid in row.bids %}
+                                <td>
+                                    {% if bid.quantity is not none %}
+                                        <div><strong>Qty:</strong> {{ bid.quantity }}</div>
+                                        <div><strong>Unit:</strong> ₦{{ '{:,.2f}'.format((bid.unit_cost or 0) | float) }}</div>
+                                        <div><strong>Total:</strong> ₦{{ '{:,.2f}'.format((bid.total_cost or 0) | float) }}</div>
+                                    {% else %}
+                                        <span class="text-muted">No quote</span>
+                                    {% endif %}
+                                </td>
+                                {% endfor %}
+                            </tr>
+                            {% else %}
+                            <tr>
+                                <td colspan="{{ request_quotations|length + 1 }}" class="text-center">No comparison data available.</td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+            <div class="card shadow-sm border-0 mb-4">
+                <div class="card-header bg-light">
+                    <h5 class="mb-0">Accepted and Rejected Bids</h5>
+                </div>
+                <div class="card-body">
+                    <h6 class="mb-2">Accepted</h6>
+                    <div class="table-responsive">
+                        <table class="table table-sm table-bordered mb-3">
+                            <thead class="table-light">
+                                <tr>
+                                    <th>Vendor</th>
+                                    <th>Score</th>
+                                    <th>Reason</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for bid in accepted_bids %}
+                                <tr>
+                                    <td>{{ bid.vendor_name or 'Unknown' }}</td>
+                                    <td>{{ bid.score or '—' }}</td>
+                                    <td>{{ bid.comments or bid.recommended or 'Approved' }}</td>
+                                </tr>
+                                {% else %}
+                                <tr>
+                                    <td colspan="3" class="text-center">No accepted bids recorded.</td>
+                                </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+
+                    <h6 class="mb-2">Rejected</h6>
+                    <div class="table-responsive">
+                        <table class="table table-sm table-bordered mb-0">
+                            <thead class="table-light">
+                                <tr>
+                                    <th>Vendor</th>
+                                    <th>Score</th>
+                                    <th>Reason</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for bid in rejected_bids %}
+                                <tr>
+                                    <td>{{ bid.vendor_name or 'Unknown' }}</td>
+                                    <td>{{ bid.score or '—' }}</td>
+                                    <td>{{ bid.comments or bid.recommended or 'Rejected' }}</td>
+                                </tr>
+                                {% else %}
+                                <tr>
+                                    <td colspan="3" class="text-center">No rejected bids recorded.</td>
+                                </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+
+            <div class="card shadow-sm border-0">
+                <div class="card-header bg-light">
+                    <h5 class="mb-0">Current Quotation Items</h5>
+                </div>
+                <div class="table-responsive">
+                    <table class="table table-bordered mb-0">
+                        <thead class="table-light">
+                            <tr>
+                                <th>Description</th>
+                                <th>Quantity</th>
+                                <th>Unit Cost</th>
+                                <th>Total Cost</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for item in items %}
+                            <tr>
+                                <td>{{ item.item_description }}</td>
+                                <td>{{ item.quantity }}</td>
+                                <td>₦{{ '{:,.2f}'.format((item.unit_cost or 0) | float) }}</td>
+                                <td>₦{{ '{:,.2f}'.format((item.total_cost or 0) | float) }}</td>
+                            </tr>
+                            {% else %}
+                            <tr>
+                                <td colspan="4" class="text-center">No quotation items available.</td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-lg-4">
+            <div class="card shadow-sm border-0">
+                <div class="card-header bg-light">
+                    <h5 class="mb-0">Actions</h5>
+                </div>
+                <div class="card-body">
+                    {% if evaluation.status == 'Approved' %}
+                    <a href="/procurement/purchase-orders/add?evaluation_id={{ evaluation.id }}" class="btn btn-primary w-100">Create Purchase Order</a>
+                    {% endif %}
+                    <a href="/procurement/quotation-evaluations" class="btn btn-outline-secondary w-100 mt-2">Back to Evaluations</a>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

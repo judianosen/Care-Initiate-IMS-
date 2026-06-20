@@ -1,0 +1,282 @@
+<!DOCTYPE html>
+<html>
+
+<head>
+<title>CARE Initiative - Ledger</title>
+
+<style>
+
+body{
+font-family:Arial;
+margin:0;
+background:#f4f6f9;
+}
+
+.header{
+background:#1e293b;
+color:white;
+padding:15px 30px;
+font-size:20px;
+}
+
+.container{
+padding:30px;
+}
+
+.card{
+background:white;
+padding:20px;
+border-radius:8px;
+box-shadow:0 2px 5px rgba(0,0,0,0.1);
+}
+
+/* REPORT HEADER */
+
+.report-header{
+display:flex;
+align-items:center;
+justify-content:space-between;
+margin-bottom:20px;
+}
+
+.logo img{
+height:60px;
+}
+
+.report-title{
+text-align:center;
+flex-grow:1;
+}
+
+.report-title h2{
+margin:0;
+}
+
+.report-info{
+font-size:13px;
+text-align:right;
+}
+
+/* BUTTON */
+
+.print-bar{
+margin-bottom:15px;
+}
+
+button{
+padding:8px 14px;
+background:#1e293b;
+color:white;
+border:none;
+border-radius:4px;
+cursor:pointer;
+}
+
+button:hover{
+background:#334155;
+}
+
+/* TABLE */
+
+table{
+width:100%;
+border-collapse:collapse;
+}
+
+th,td{
+padding:10px;
+border-bottom:1px solid #ddd;
+text-align:left;
+}
+
+th{
+background:#1e293b;
+color:white;
+}
+
+tr:hover{
+background:#f1f5f9;
+}
+
+.balance{
+font-weight:bold;
+text-align:right;
+}
+
+th, td {
+  padding:10px;
+  border-bottom:1px solid #ddd;
+}
+
+th:nth-child(6),
+th:nth-child(7),
+th:nth-child(8),
+td:nth-child(6),
+td:nth-child(7),
+td:nth-child(8) {
+  text-align:right;
+}
+
+@media print {
+
+.header{
+display:none;
+}
+
+button{
+display:none;
+}
+
+.ledger-filters{
+display:none !important;
+}
+
+body{
+background:white;
+}
+
+.container{
+padding:0;
+}
+
+.card{
+box-shadow:none;
+border:none;
+}
+
+.report-header{
+border-bottom:2px solid #000;
+padding-bottom:10px;
+margin-bottom:20px;
+}
+
+footer{
+position:fixed;
+bottom:0;
+left:0;
+right:0;
+text-align:center;
+font-size:12px;
+}
+
+}
+
+</style>
+
+</head>
+
+<body>
+
+<div class="header">
+CARE Initiative – General Ledger
+</div>
+
+<div class="container">
+
+<div class="card">
+
+<div class="print-bar">
+<button onclick="printLedger()">Print Ledger</button>
+<a href="/dashboard" style="display:inline-block;margin-left:12px;padding:8px 14px;background:#6b7280;color:#fff;border-radius:4px;text-decoration:none;">Back to Dashboard</a>
+</div>
+
+<form method="get" action="/ledger" class="ledger-filters mb-4" style="display:flex;flex-wrap:wrap;gap:12px;align-items:flex-end;">
+    <div>
+        <label for="start_date">Start Date</label><br>
+        <input type="date" id="start_date" name="start_date" value="{{ start_date or '' }}">
+    </div>
+    <div>
+        <label for="end_date">End Date</label><br>
+        <input type="date" id="end_date" name="end_date" value="{{ end_date or '' }}">
+    </div>
+    <div>
+        <label for="project">Project</label><br>
+        <select id="project" name="project">
+            <option value="">All projects</option>
+            {% for p in projects %}
+            <option value="{{ p.project }}" {% if project_filter == p.project %}selected{% endif %}>{{ p.project }}</option>
+            {% endfor %}
+        </select>
+    </div>
+    <div>
+        <button type="submit">Filter</button>
+    </div>
+    <div>
+        <a href="/ledger" style="display:inline-block;margin-top:4px;color:#1e293b;text-decoration:underline;">Clear</a>
+    </div>
+</form>
+
+<div class="report-header">
+
+<div class="logo">
+<img src="/static/logo.png" alt="CARE Initiative Logo">
+</div>
+
+<div class="report-title">
+<h2>GENERAL LEDGER</h2>
+<div>CARE Initiative – Financial Report</div>
+</div>
+
+<div class="report-info">
+Printed: <span id="printDate"></span>
+</div>
+
+</div>
+
+<table>
+
+<thead>
+<tr>
+<th>Date</th>
+<th>Description</th>
+<th>Project</th>
+<th>Account</th>
+<th>Sub Account</th>
+<th>Debit </th>
+<th>Credit </th>
+<th>Balance </th>
+</tr>
+</thead>
+
+<tbody>
+
+{% for l in transactions %}
+
+<tr>
+<td>{{l.date}}</td>
+<td>{{l.description}}</td>
+<td>{{l.project or '—'}}</td>
+<td>{{l.account_name}}</td>
+<td></td>
+<td>{% if l.type == 'Expense' or l.type == 'Debit' %}{{"{:,.2f}".format(l.amount)}}{% endif %}</td>
+<td>{% if l.type == 'Income' or l.type == 'Credit' %}{{"{:,.2f}".format(l.amount)}}{% endif %}</td>
+<td class="balance">{{"{:,.2f}".format(l.amount)}}</td>
+</tr>
+
+{% endfor %}
+
+</tbody>
+
+</table>
+
+</div>
+
+</div>
+
+<footer>
+CARE Initiative
+</footer>
+
+<script>
+
+function printLedger(){
+window.print();
+}
+
+const today = new Date();
+document.getElementById("printDate").innerText = today.toLocaleDateString();
+
+</script>
+
+</body>
+</html>

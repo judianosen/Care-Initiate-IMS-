@@ -1,0 +1,64 @@
+{% extends "base.html" %}
+{% block title %}Competitive Bid Analysis - CARE Initiative{% endblock %}
+
+{% block content %}
+<div class="container-fluid mt-4">
+    <div class="row mb-4">
+        <div class="col-md-8">
+            <h2><i class="bi bi-bar-chart-line"></i> Competitive Bid Analysis</h2>
+            <p class="text-muted">Manage and review competitive bid analyses for procurement decisions.</p>
+        </div>
+        <div class="col-md-4 text-end">
+            <a href="/procurement/competitive-bid-analysis" class="btn btn-success btn-lg"><i class="bi bi-plus-circle"></i> New CBA</a>
+        </div>
+    </div>
+
+    <div class="card shadow-sm border-0">
+        <div class="card-body">
+            <div class="table-responsive">
+                <table class="table table-hover">
+                    <thead class="table-light">
+                        <tr>
+                            <th>Title</th>
+                            <th>Date</th>
+                            <th>Winner</th>
+                            <th>Total Amount</th>
+                            <th>Status</th>
+                            <th>Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for cba in cbas %}
+                        <tr>
+                            <td>{{ cba.title or 'Untitled' }}</td>
+                            <td>{{ cba.analysis_date or 'N/A' }}</td>
+                            <td>{{ cba.winner_vendor_name or 'Not determined' }}</td>
+                            <td>{{ cba.winner_total | format_currency if cba.winner_total else 'N/A' }}</td>
+                            <td>
+                                {% if cba.executive_director_signature %}
+                                <span class="badge bg-success">Approved</span>
+                                {% else %}
+                                <span class="badge bg-warning">Pending Approval</span>
+                                {% endif %}
+                            </td>
+                            <td>
+                                <a href="/procurement/competitive-bid-analysis?id={{ cba.id }}" class="btn btn-sm btn-outline-primary">
+                                    <i class="bi bi-eye"></i> View
+                                </a>
+                                <button class="btn btn-sm btn-outline-secondary" onclick="window.open('/procurement/competitive-bid-analysis?id={{ cba.id }}', '_blank')">
+                                    <i class="bi bi-share"></i> Share
+                                </button>
+                            </td>
+                        </tr>
+                        {% else %}
+                        <tr>
+                            <td colspan="6" class="text-center text-muted">No competitive bid analyses found.</td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

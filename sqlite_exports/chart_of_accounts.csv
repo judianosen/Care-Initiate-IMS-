@@ -1,0 +1,8 @@
+id,account_code,account_name,account_type,description,is_active,created_at,updated_at
+1,1000,MAX Construction,Income,Donor,,,
+2,2000,Operational Expenses,Expense,Office Supplies,1,,
+3,10000,Donor,Income,Income for activities,1,,
+4,3000,Operational Expenses,Expense,Office Maintetanace,1,,
+5,4000,Operational Expenses,Expense,Office Maintenance,1,,
+6,5000,Equipment,Expense,Office activities,1,,
+7,G.,Operations,Expense,General operation,1,,

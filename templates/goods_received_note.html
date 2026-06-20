@@ -1,0 +1,193 @@
+{% extends "base.html" %}
+{% block title %}Goods Received Note - CARE Initiative{% endblock %}
+
+{% block content %}
+<div class="container-fluid mt-4">
+    <div class="row mb-4">
+        <div class="col-md-8">
+            <h2><i class="bi bi-box-seam"></i> Goods Received Note (GRN)</h2>
+            <p class="text-muted">Record receipt of goods and upload invoice for automatic transaction processing.</p>
+        </div>
+        <div class="col-md-4 text-end">
+            <a href="/procurement/purchase-orders/{{ purchase_order.id }}" class="btn btn-outline-secondary btn-lg">Back to PO</a>
+        </div>
+    </div>
+
+    <div class="row">
+        <div class="col-lg-8">
+            <!-- Purchase Order Summary -->
+            <div class="card shadow-sm border-0 mb-4">
+                <div class="card-header bg-light">
+                    <h5 class="mb-0">Purchase Order Details</h5>
+                </div>
+                <div class="card-body">
+                    <div class="row">
+                        <div class="col-md-6">
+                            <p class="mb-1"><strong>PO Number:</strong> PO-{{ purchase_order.id }}</p>
+                            <p class="mb-1"><strong>Vendor:</strong> {{ purchase_order.vendor_name or '—' }}</p>
+                            <p class="mb-1"><strong>Vendor TIN:</strong> {{ purchase_order.vendor_tin or '—' }}</p>
+                            <p class="mb-1"><strong>Project:</strong> {{ purchase_order.project or '—' }}</p>
+                        </div>
+                        <div class="col-md-6">
+                            <p class="mb-1"><strong>Status:</strong> <span class="badge bg-info">{{ purchase_order.status }}</span></p>
+                            <p class="mb-1"><strong>Total Amount:</strong> ₦{{ '{:,.2f}'.format((purchase_order.total_amount or 0) | float) }}</p>
+                            <p class="mb-1"><strong>Delivery Date:</strong> {{ purchase_order.delivery_date or '—' }}</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Goods Receipt Form -->
+            <div class="card shadow-sm border-0 mb-4">
+                <div class="card-header bg-light">
+                    <h5 class="mb-0">Record Goods Receipt</h5>
+                </div>
+                <div class="card-body">
+                    <form method="POST" action="/procurement/grn/receive">
+                        <input type="hidden" name="purchase_order_id" value="{{ purchase_order.id }}">
+                        <div class="mb-3">
+                            <label class="form-label">Received Date</label>
+                            <input type="date" name="received_date" class="form-control" required value="{{ today }}">
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label">Received Quantity (%)</label>
+                            <input type="number" name="received_quantity_percent" class="form-control" min="0" max="100" value="100" help_text="Percentage of ordered quantity received">
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label">Notes</label>
+                            <textarea name="notes" class="form-control" rows="3" placeholder="Any notes about the receipt (e.g., damages, discrepancies)"></textarea>
+                        </div>
+                        <button type="submit" class="btn btn-success"><i class="bi bi-check-circle"></i> Record Receipt</button>
+                    </form>
+                </div>
+            </div>
+
+            <!-- Invoice Upload Section -->
+            <div class="card shadow-sm border-0 mb-4">
+                <div class="card-header bg-light">
+                    <h5 class="mb-0">Invoice Upload & Auto-Fill Transaction</h5>
+                </div>
+                <div class="card-body">
+                    <p class="text-muted mb-3">Upload an invoice (PDF or image) to automatically extract details and create a transaction entry.</p>
+                    <form id="invoiceForm" enctype="multipart/form-data" method="POST" action="/procurement/grn/upload-invoice">
+                        <input type="hidden" name="purchase_order_id" value="{{ purchase_order.id }}">
+                        <div class="mb-3">
+                            <label class="form-label">Invoice File</label>
+                            <input type="file" name="invoice_file" class="form-control" accept=".pdf,.jpg,.jpeg,.png" required>
+                            <small class="text-muted">Accepted formats: PDF, JPG, PNG</small>
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label">Invoice Number (Manual)</label>
+                            <input type="text" name="invoice_number" class="form-control" placeholder="e.g., INV-2024-001">
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label">Invoice Amount (Manual)</label>
+                            <input type="number" name="invoice_amount" class="form-control" step="0.01" placeholder="e.g., 50000.00">
+                        </div>
+                        <button type="submit" class="btn btn-primary"><i class="bi bi-cloud-upload"></i> Upload & Process Invoice</button>
+                    </form>
+                </div>
+            </div>
+
+            <!-- Recent Invoices -->
+            {% if invoices %}
+            <div class="card shadow-sm border-0 mb-4">
+                <div class="card-header bg-light">
+                    <h5 class="mb-0">Uploaded Invoices</h5>
+                </div>
+                <div class="table-responsive">
+                    <table class="table table-bordered mb-0">
+                        <thead class="table-light">
+                            <tr>
+                                <th>Invoice Number</th>
+                                <th>Amount</th>
+                                <th>Date</th>
+                                <th>Status</th>
+                                <th>Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for invoice in invoices %}
+                            <tr>
+                                <td>{{ invoice.invoice_number or 'N/A' }}</td>
+                                <td>₦{{ '{:,.2f}'.format((invoice.amount or 0) | float) }}</td>
+                                <td>{{ invoice.invoice_date }}</td>
+                                <td><span class="badge bg-{{ 'success' if invoice.status == 'Posted' else 'warning' }}">{{ invoice.status }}</span></td>
+                                <td>
+                                    {% if invoice.status != 'Posted' %}
+                                    <a href="/procurement/grn/auto-fill-transaction?invoice_id={{ invoice.id }}" class="btn btn-sm btn-outline-primary">Auto-Fill Transaction</a>
+                                    {% else %}
+                                    <span class="text-muted">Transaction Created</span>
+                                    {% endif %}
+                                </td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+            {% endif %}
+        </div>
+
+        <!-- Sidebar: PO Items -->
+        <div class="col-lg-4">
+            <div class="card shadow-sm border-0 mb-4">
+                <div class="card-header bg-light">
+                    <h5 class="mb-0">Order Items</h5>
+                </div>
+                <div class="table-responsive">
+                    <table class="table table-sm mb-0">
+                        <thead class="table-light">
+                            <tr>
+                                <th>Description</th>
+                                <th>Qty</th>
+                                <th>Unit Cost</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for item in items %}
+                            <tr>
+                                <td><small>{{ item.description }}</small></td>
+                                <td><small>{{ item.quantity }}</small></td>
+                                <td><small>₦{{ '{:,.2f}'.format((item.unit_cost or 0) | float) }}</small></td>
+                            </tr>
+                            {% else %}
+                            <tr>
+                                <td colspan="3" class="text-center text-muted">No items</td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+            <!-- Goods Receipt History -->
+            {% if goods_receipts %}
+            <div class="card shadow-sm border-0">
+                <div class="card-header bg-light">
+                    <h5 class="mb-0">Receipt History</h5>
+                </div>
+                <div class="card-body">
+                    {% for receipt in goods_receipts %}
+                    <div class="mb-3 pb-3 border-bottom">
+                        <p class="mb-1"><strong>{{ receipt.received_date }}</strong></p>
+                        <p class="mb-0 text-muted small">{{ receipt.notes or 'Goods received' }}</p>
+                    </div>
+                    {% endfor %}
+                </div>
+            </div>
+            {% endif %}
+        </div>
+    </div>
+</div>
+
+<script>
+    document.getElementById('invoiceForm').addEventListener('submit', function(e) {
+        const file = document.querySelector('input[name="invoice_file"]').files[0];
+        if (file && file.size > 5 * 1024 * 1024) {
+            e.preventDefault();
+            alert('File size exceeds 5MB limit');
+        }
+    });
+</script>
+{% endblock %}

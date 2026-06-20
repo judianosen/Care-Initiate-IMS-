@@ -1,0 +1,281 @@
+{% extends "layout.html" %}
+
+{% block title %}Database Maintenance - NGO Accounting{% endblock %}
+
+{% block content %}
+<div class="container-fluid">
+    <div class="row">
+        <div class="col-12">
+            <div class="card">
+                <div class="card-header">
+                    <h3 class="card-title">
+                        <i class="fas fa-tools"></i> Database Maintenance
+                    </h3>
+                </div>
+                <div class="card-body">
+                    <div class="alert alert-info">
+                        <i class="fas fa-info-circle"></i>
+                        <strong>Database Maintenance:</strong> These operations help optimize database performance and ensure data integrity.
+                        Always create a backup before performing maintenance operations.
+                    </div>
+
+                    <div class="row">
+                        <!-- Health Check -->
+                        <div class="col-md-6 col-lg-4 mb-4">
+                            <div class="card h-100">
+                                <div class="card-body text-center">
+                                    <i class="fas fa-heartbeat fa-3x text-success mb-3"></i>
+                                    <h5 class="card-title">Health Check</h5>
+                                    <p class="card-text">Run comprehensive database health diagnostics</p>
+                                    <a href="/db/health" class="btn btn-success">
+                                        <i class="fas fa-stethoscope"></i> Check Health
+                                    </a>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Backup -->
+                        <div class="col-md-6 col-lg-4 mb-4">
+                            <div class="card h-100">
+                                <div class="card-body text-center">
+                                    <i class="fas fa-save fa-3x text-primary mb-3"></i>
+                                    <h5 class="card-title">Backup Database</h5>
+                                    <p class="card-text">Create a backup of the current database</p>
+                                    <a href="/db/backups" class="btn btn-primary">
+                                        <i class="fas fa-save"></i> Manage Backups
+                                    </a>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Optimize -->
+                        <div class="col-md-6 col-lg-4 mb-4">
+                            <div class="card h-100">
+                                <div class="card-body text-center">
+                                    <i class="fas fa-magic fa-3x text-warning mb-3"></i>
+                                    <h5 class="card-title">Optimize Database</h5>
+                                    <p class="card-text">Improve database performance and reclaim space</p>
+                                    <button type="button" class="btn btn-warning" onclick="optimizeDatabase()">
+                                        <i class="fas fa-magic"></i> Optimize
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Migrations -->
+                        <div class="col-md-6 col-lg-4 mb-4">
+                            <div class="card h-100">
+                                <div class="card-body text-center">
+                                    <i class="fas fa-code-branch fa-3x text-info mb-3"></i>
+                                    <h5 class="card-title">Migrations</h5>
+                                    <p class="card-text">Manage database schema migrations</p>
+                                    <a href="/db/migration-status" class="btn btn-info">
+                                        <i class="fas fa-code-branch"></i> View Migrations
+                                    </a>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Statistics -->
+                        <div class="col-md-6 col-lg-4 mb-4">
+                            <div class="card h-100">
+                                <div class="card-body text-center">
+                                    <i class="fas fa-chart-bar fa-3x text-secondary mb-3"></i>
+                                    <h5 class="card-title">Statistics</h5>
+                                    <p class="card-text">View detailed database statistics</p>
+                                    <a href="/db/stats" class="btn btn-secondary">
+                                        <i class="fas fa-chart-bar"></i> View Stats
+                                    </a>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Vacuum -->
+                        <div class="col-md-6 col-lg-4 mb-4">
+                            <div class="card h-100">
+                                <div class="card-body text-center">
+                                    <i class="fas fa-broom fa-3x text-danger mb-3"></i>
+                                    <h5 class="card-title">Vacuum Database</h5>
+                                    <p class="card-text">Reclaim unused space and optimize storage</p>
+                                    <button type="button" class="btn btn-danger" onclick="vacuumDatabase()">
+                                        <i class="fas fa-broom"></i> Vacuum
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Maintenance Log -->
+                    <div class="row mt-4">
+                        <div class="col-12">
+                            <div class="card">
+                                <div class="card-header">
+                                    <h5 class="card-title mb-0">
+                                        <i class="fas fa-history"></i> Maintenance History
+                                    </h5>
+                                </div>
+                                <div class="card-body">
+                                    <div class="table-responsive">
+                                        <table class="table table-sm table-striped">
+                                            <thead>
+                                                <tr>
+                                                    <th>Operation</th>
+                                                    <th>Status</th>
+                                                    <th>Timestamp</th>
+                                                    <th>Details</th>
+                                                </tr>
+                                            </thead>
+                                            <tbody id="maintenanceLog">
+                                                <tr>
+                                                    <td colspan="4" class="text-center text-muted">
+                                                        <i class="fas fa-info-circle"></i> No recent maintenance operations
+                                                    </td>
+                                                </tr>
+                                            </tbody>
+                                        </table>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Optimize Modal -->
+<div class="modal fade" id="optimizeModal" tabindex="-1">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title">Optimize Database</h5>
+                <button type="button" class="close" data-dismiss="modal">
+                    <span>&times;</span>
+                </button>
+            </div>
+            <div class="modal-body">
+                <p>This will optimize the database for better performance by:</p>
+                <ul>
+                    <li>Rebuilding indexes</li>
+                    <li>Analyzing query patterns</li>
+                    <li>Optimizing table structures</li>
+                </ul>
+                <div class="alert alert-info">
+                    <i class="fas fa-info-circle"></i> This operation is safe and will not modify your data.
+                </div>
+                <div id="optimizeProgress" class="d-none">
+                    <div class="progress">
+                        <div class="progress-bar progress-bar-striped progress-bar-animated" style="width: 100%"></div>
+                    </div>
+                    <p class="text-center mt-2">Optimizing database...</p>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-dismiss="modal">Cancel</button>
+                <button type="button" class="btn btn-warning" onclick="confirmOptimize()">Optimize</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Vacuum Modal -->
+<div class="modal fade" id="vacuumModal" tabindex="-1">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title">Vacuum Database</h5>
+                <button type="button" class="close" data-dismiss="modal">
+                    <span>&times;</span>
+                </button>
+            </div>
+            <div class="modal-body">
+                <p>This will reclaim unused space in the database by:</p>
+                <ul>
+                    <li>Removing deleted records</li>
+                    <li>Defragmenting data pages</li>
+                    <li>Reorganizing indexes</li>
+                </ul>
+                <div class="alert alert-warning">
+                    <i class="fas fa-exclamation-triangle"></i>
+                    <strong>Note:</strong> This operation may take some time and temporarily lock the database.
+                </div>
+                <div id="vacuumProgress" class="d-none">
+                    <div class="progress">
+                        <div class="progress-bar progress-bar-striped progress-bar-animated" style="width: 100%"></div>
+                    </div>
+                    <p class="text-center mt-2">Vacuuming database...</p>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-dismiss="modal">Cancel</button>
+                <button type="button" class="btn btn-danger" onclick="confirmVacuum()">Vacuum</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+function optimizeDatabase() {
+    $('#optimizeModal').modal('show');
+}
+
+function confirmOptimize() {
+    $('#optimizeProgress').removeClass('d-none');
+    $('.modal-footer button').prop('disabled', true);
+
+    fetch('/db/optimize', {
+        method: 'POST',
+        headers: {
+            'Content-Type': 'application/json',
+        }
+    })
+    .then(response => response.json())
+    .then(data => {
+        $('#optimizeModal').modal('hide');
+        if (data.success) {
+            addMaintenanceLog('Optimize', 'Success', data.message);
+            alert('Database optimized successfully!');
+        } else {
+            alert('Optimization failed: ' + data.message);
+        }
+    })
+    .catch(error => {
+        $('#optimizeModal').modal('hide');
+        alert('Optimization failed: ' + error.message);
+    })
+    .finally(() => {
+        $('#optimizeProgress').addClass('d-none');
+        $('.modal-footer button').prop('disabled', false);
+    });
+}
+
+function vacuumDatabase() {
+    $('#vacuumModal').modal('show');
+}
+
+function confirmVacuum() {
+    $('#vacuumProgress').removeClass('d-none');
+    $('.modal-footer button').prop('disabled', true);
+
+    // For vacuum, we'll use a simple approach since it's not implemented in the API yet
+    alert('Vacuum functionality will be implemented in a future update.');
+    $('#vacuumModal').modal('hide');
+    $('#vacuumProgress').addClass('d-none');
+    $('.modal-footer button').prop('disabled', false);
+}
+
+function addMaintenanceLog(operation, status, details) {
+    const now = new Date().toLocaleString();
+    const row = `
+        <tr>
+            <td>${operation}</td>
+            <td><span class="badge badge-${status === 'Success' ? 'success' : 'danger'}">${status}</span></td>
+            <td>${now}</td>
+            <td><small>${details}</small></td>
+        </tr>
+    `;
+    $('#maintenanceLog').prepend(row);
+}
+</script>
+{% endblock %}

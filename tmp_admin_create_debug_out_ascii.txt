@@ -1,0 +1,21 @@
+python : Traceback (most recent call last):
+At line:1 char:1
++ python tmp_admin_create_debug.py > tmp_admin_create_debug_out.txt 2>& ...
++ ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : NotSpecified: (Traceback (most recent call last) 
+   ::String) [], RemoteException
+    + FullyQualifiedErrorId : NativeCommandError
+ 
+  File 
+"C:\Users\Administrator\Desktop\ngo_accounting_v7\tmp_admin_create_debug.py", 
+line 2, in <module>
+    import main
+  File "C:\Users\Administrator\Desktop\ngo_accounting_v7\main.py", line 1, in 
+<module>
+    print("\U0001f525 MAIN FILE IS RUNNING \U0001f525")
+    ~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Python314\Lib\encodings\cp1252.py", line 19, in encode
+    return codecs.charmap_encode(input,self.errors,encoding_table)[0]
+           ~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+UnicodeEncodeError: 'charmap' codec can't encode character '\U0001f525' in 
+position 0: character maps to <undefined>

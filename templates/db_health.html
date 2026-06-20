@@ -1,0 +1,137 @@
+{% extends "layout.html" %}
+
+{% block title %}Database Health - NGO Accounting{% endblock %}
+
+{% block content %}
+<div class="container-fluid">
+    <div class="row">
+        <div class="col-12">
+            <div class="card">
+                <div class="card-header">
+                    <h3 class="card-title">
+                        <i class="fas fa-heartbeat"></i> Database Health Monitor
+                    </h3>
+                    <div class="card-tools">
+                        <button type="button" class="btn btn-success btn-sm" onclick="checkHealth()">
+                            <i class="fas fa-sync-alt"></i> Refresh
+                        </button>
+                    </div>
+                </div>
+                <div class="card-body">
+                    {% if error %}
+                    <div class="alert alert-danger">
+                        <i class="fas fa-exclamation-triangle"></i> {{ error }}
+                    </div>
+                    {% else %}
+                    <!-- Overall Status -->
+                    <div class="row mb-4">
+                        <div class="col-md-12">
+                            <div class="info-box {% if health.overall_status == 'healthy' %}bg-success{% else %}bg-danger{% endif %}">
+                                <span class="info-box-icon">
+                                    <i class="fas fa-database"></i>
+                                </span>
+                                <div class="info-box-content">
+                                    <span class="info-box-text">Database Status</span>
+                                    <span class="info-box-number">{{ health.overall_status|title }}</span>
+                                    <div class="progress">
+                                        <div class="progress-bar bg-white" style="width: 100%"></div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Health Checks -->
+                    <div class="row">
+                        {% for check_name, check_data in health.checks.items() %}
+                        <div class="col-md-6 col-lg-4 mb-3">
+                            <div class="card {% if check_data.status == 'healthy' %}border-success{% else %}border-danger{% endif %}">
+                                <div class="card-body">
+                                    <div class="d-flex justify-content-between align-items-center">
+                                        <div>
+                                            <h6 class="card-title mb-1">
+                                                <i class="fas {% if check_data.status == 'healthy' %}fa-check-circle text-success{% else %}fa-exclamation-triangle text-danger{% endif %}"></i>
+                                                {{ check_name|replace('_', ' ')|title }}
+                                            </h6>
+                                            <small class="text-muted">{{ check_data.description }}</small>
+                                        </div>
+                                        <span class="badge {% if check_data.status == 'healthy' %}badge-success{% else %}badge-danger{% endif %}">
+                                            {{ check_data.status|title }}
+                                        </span>
+                                    </div>
+                                    {% if check_data.details %}
+                                    <div class="mt-2">
+                                        <small class="text-muted">
+                                            {% for key, value in check_data.details.items() %}
+                                            {{ key|replace('_', ' ')|title }}: {{ value }}<br>
+                                            {% endfor %}
+                                        </small>
+                                    </div>
+                                    {% endif %}
+                                </div>
+                            </div>
+                        </div>
+                        {% endfor %}
+                    </div>
+
+                    <!-- Performance Metrics -->
+                    {% if health.performance %}
+                    <div class="row mt-4">
+                        <div class="col-12">
+                            <h5><i class="fas fa-chart-line"></i> Performance Metrics</h5>
+                            <div class="table-responsive">
+                                <table class="table table-striped">
+                                    <thead>
+                                        <tr>
+                                            <th>Metric</th>
+                                            <th>Value</th>
+                                            <th>Status</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        {% for metric, data in health.performance.items() %}
+                                        <tr>
+                                            <td>{{ metric|replace('_', ' ')|title }}</td>
+                                            <td>{{ data.value }}</td>
+                                            <td>
+                                                <span class="badge {% if data.status == 'good' %}badge-success{% elif data.status == 'warning' %}badge-warning{% else %}badge-danger{% endif %}">
+                                                    {{ data.status|title }}
+                                                </span>
+                                            </td>
+                                        </tr>
+                                        {% endfor %}
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+                    </div>
+                    {% endif %}
+
+                    <!-- Recommendations -->
+                    {% if health.recommendations %}
+                    <div class="row mt-4">
+                        <div class="col-12">
+                            <div class="alert alert-info">
+                                <h6><i class="fas fa-lightbulb"></i> Recommendations</h6>
+                                <ul class="mb-0">
+                                    {% for rec in health.recommendations %}
+                                    <li>{{ rec }}</li>
+                                    {% endfor %}
+                                </ul>
+                            </div>
+                        </div>
+                    </div>
+                    {% endif %}
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+function checkHealth() {
+    location.reload();
+}
+</script>
+{% endblock %}

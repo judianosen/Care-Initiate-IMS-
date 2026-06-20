@@ -1,0 +1,203 @@
+{% extends "base.html" %}
+{% block title %}New Procurement Request - CARE Initiative{% endblock %}
+
+{% block content %}
+<div class="container-fluid mt-4">
+    <div class="row justify-content-center">
+        <div class="col-lg-10">
+            <div class="card shadow-sm border-0">
+                <div class="card-header bg-primary text-white">
+                    <h4 class="mb-0">New Procurement Request</h4>
+                </div>
+                <div class="card-body">
+                    {% if error %}
+                    <div class="alert alert-danger alert-dismissible fade show" role="alert">
+                        {{ error|safe }}
+                        <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+                    </div>
+                    {% endif %}
+
+                    <form method="post" id="procurementRequestForm">
+                        <div class="row g-3">
+                            <div class="col-md-6">
+                                <label for="title" class="form-label">Request Title <span class="text-danger">*</span></label>
+                                <input type="text" id="title" name="title" class="form-control" required
+                                    value="{{ form_data.title or '' }}">
+                            </div>
+                            <div class="col-md-6">
+                                <label for="department" class="form-label">Department</label>
+                                <input type="text" id="department" name="department" class="form-control"
+                                    value="{{ form_data.department or '' }}">
+                            </div>
+                            <div class="col-md-6">
+                                <label for="project" class="form-label">Project</label>
+                                <select id="project" name="project" class="form-select">
+                                    <option value="">— Select Project —</option>
+                                    {% for p in projects %}
+                                    <option value="{{ p.project_name }}"
+                                        {% if form_data.project == p.project_name %}selected{% endif %}>{{ p.project_name }}</option>
+                                    {% endfor %}
+                                </select>
+                                {% if project_count is defined and project_count == 0 %}
+                                <div class="form-text text-warning mt-1">
+                                    No active projects loaded. Check your project setup and project `is_active` flags.
+                                </div>
+                                {% endif %}
+                            </div>
+                            <div class="col-md-6">
+                                <label for="main_account_code" class="form-label">Budget Account</label>
+                                <select id="main_account_code" name="main_account_code" class="form-select">
+                                    <option value="">— Select Budget Account —</option>
+                                    {% for account in main_accounts %}
+                                    <option value="{{ account.account_code }}"
+                                        {% if form_data.main_account_code == account.account_code %}selected{% endif %}>{{ account.account_code }} — {{ account.account_name }}</option>
+                                    {% endfor %}
+                                </select>
+                            </div>
+                            <div class="col-md-6">
+                                <label for="sub_account_code" class="form-label">Budget Sub Account</label>
+                                <select id="sub_account_code" name="sub_account_code" class="form-select">
+                                    <option value="">— Select Sub Account —</option>
+                                    {% for sub in subaccounts %}
+                                    <option value="{{ sub.sub_account_code }}" data-parent="{{ sub.parent_account_code }}"
+                                        {% if form_data.sub_account_code == sub.sub_account_code %}selected{% endif %}>{{ sub.sub_account_code }} — {{ sub.sub_account_name }}</option>
+                                    {% endfor %}
+                                </select>
+                                {% if subaccount_count is defined and subaccount_count == 0 %}
+                                <div class="form-text text-warning mt-1">
+                                    No active subaccounts loaded. Check <a href="/procurement/subaccounts/status" class="link-warning">subaccount status</a>.
+                                </div>
+                                {% endif %}
+                            </div>
+                            <div class="col-md-6">
+                                <label for="requested_by" class="form-label">Requested By</label>
+                                <input type="text" id="requested_by" name="requested_by" class="form-control"
+                                    value="{{ form_data.requested_by or (request.session.get('user').get('username') if request.session.get('user') else '') }}">
+                            </div>
+                            <div class="col-md-6">
+                                <label for="procurement_method" class="form-label">Procurement Mode</label>
+                                <select id="procurement_method" name="procurement_method" class="form-select">
+                                    <option value="RFQ" {% if form_data.procurement_method == 'RFQ' or not form_data.procurement_method %}selected{% endif %}>Standard RFQ</option>
+                                    <option value="RFP" {% if form_data.procurement_method == 'RFP' %}selected{% endif %}>Technical/Financial Proposal (RFP)</option>
+                                </select>
+                            </div>
+                            <div class="col-12">
+                                <label for="notes" class="form-label">Notes</label>
+                                <textarea id="notes" name="notes" class="form-control" rows="3">{{ form_data.notes or '' }}</textarea>
+                            </div>
+                        </div>
+
+                        <div class="mt-4">
+                            <h5>Procurement Items</h5>
+                            <div class="table-responsive">
+                                <table class="table table-bordered align-middle mb-0" id="itemsTable">
+                                    <thead class="table-light">
+                                        <tr>
+                                            <th>Description</th>
+                                            <th>Unit</th>
+                                            <th>Quantity</th>
+                                            <th style="width: 160px;">Actions</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        {% set initial_items = form_data["items"] if "items" in form_data and form_data["items"] else [{'description':'','unit':'','quantity':1}] %}
+                                        {% for item in initial_items %}
+                                        <tr>
+                                            <td><input type="text" name="item_description" class="form-control item-description" value="{{ item.description }}"></td>
+                                            <td><input type="text" name="item_unit" class="form-control item-unit" value="{{ item.unit if item.unit is defined else '' }}" placeholder="e.g. pcs, box"></td>
+                                            <td><input type="number" min="0" step="1" name="item_quantity" class="form-control item-quantity" value="{{ item.quantity }}"></td>
+                                            <td class="text-center">
+                                                <button type="button" class="btn btn-danger btn-sm remove-item"><i class="bi bi-trash"></i></button>
+                                            </td>
+                                        </tr>
+                                        {% endfor %}
+                                    </tbody>
+                                </table>
+                            </div>
+                            <div class="d-flex justify-content-between align-items-center mt-3">
+                                <button type="button" class="btn btn-outline-primary" id="addItem"><i class="bi bi-plus-circle"></i> Add Item</button>
+                                </div>
+                                <div class="fw-bold" style="display: none;">Estimated Total: <span id="estimatedTotal">₦0.00</span></div>
+                            </div>
+                        </div>
+
+                        <div class="mt-4 text-end">
+                            <button type="submit" name="action" value="sign" class="btn btn-outline-secondary btn-lg">Procurement Officer Signature</button>
+                            <button type="submit" name="action" value="request" class="btn btn-primary btn-lg ms-2">Send to Finance</button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+function formatNaira(value) {
+    return '₦' + Number(value || 0).toLocaleString('en-NG', {minimumFractionDigits: 2, maximumFractionDigits: 2});
+}
+
+document.addEventListener('DOMContentLoaded', function() {
+    const tableBody = document.querySelector('#itemsTable tbody');
+
+    function recalculateTotal() {
+        // No monetary calculation in simplified form (unit cost removed)
+    }
+
+    function attachListeners(row) {
+        row.querySelectorAll('.item-quantity, .item-unit').forEach(input => {
+            input.addEventListener('input', recalculateTotal);
+        });
+        const removeButton = row.querySelector('.remove-item');
+        if (removeButton) {
+            removeButton.addEventListener('click', function() {
+                if (tableBody.children.length > 1) {
+                    row.remove();
+                    recalculateTotal();
+                }
+            });
+        }
+    }
+
+    tableBody.querySelectorAll('tr').forEach(attachListeners);
+    recalculateTotal();
+
+    function filterSubaccounts() {
+        const parentCode = document.getElementById('main_account_code').value;
+        const subSelect = document.getElementById('sub_account_code');
+        Array.from(subSelect.options).forEach(option => {
+            if (!option.value) {
+                option.hidden = false;
+                return;
+            }
+            const parent = option.dataset.parent || '';
+            option.hidden = parentCode ? parent !== parentCode : false;
+        });
+        if (parentCode) {
+            const selected = subSelect.querySelector('option[selected]');
+            if (selected && selected.hidden) {
+                subSelect.value = '';
+            }
+        }
+    }
+
+    document.getElementById('main_account_code').addEventListener('change', filterSubaccounts);
+    filterSubaccounts();
+
+    document.getElementById('addItem').addEventListener('click', function() {
+        const newRow = document.createElement('tr');
+        newRow.innerHTML = `
+            <td><input type="text" name="item_description" class="form-control item-description"></td>
+                <td><input type="text" name="item_unit" class="form-control item-unit" placeholder="e.g. pcs"></td>
+                <td><input type="number" min="0" step="1" name="item_quantity" class="form-control item-quantity" value="1"></td>
+            <td class="text-center">
+                <button type="button" class="btn btn-danger btn-sm remove-item"><i class="bi bi-trash"></i></button>
+            </td>
+        `;
+        tableBody.appendChild(newRow);
+        attachListeners(newRow);
+        recalculateTotal();
+    });
+});
+</script>
+{% endblock %}

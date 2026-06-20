@@ -1,0 +1,57 @@
+{% extends "base.html" %}
+{% block title %}Procurement Approval Inbox - CARE Initiative{% endblock %}
+
+{% block content %}
+<div class="container-fluid mt-4">
+    <div class="row mb-4">
+        <div class="col-md-8">
+            <h2><i class="bi bi-inbox-fill"></i> Procurement Approval Inbox</h2>
+            <p class="text-muted">Review procurement requests assigned to your role and take action.</p>
+        </div>
+        <div class="col-md-4 text-end">
+            <a href="/procurement/requests" class="btn btn-outline-primary btn-lg"><i class="bi bi-journal-text"></i> View All Requests</a>
+        </div>
+    </div>
+
+    <div class="card shadow-sm border-0">
+        <div class="table-responsive">
+            <table class="table table-hover mb-0">
+                <thead class="table-light">
+                    <tr>
+                        <th>Request</th>
+                        <th>Requester</th>
+                        <th>Status</th>
+                        <th>Estimated Cost</th>
+                        <th>Action</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for req in requests %}
+                    <tr>
+                        <td><a href="/procurement/requests/{{ req.id }}">{{ req.title }}</a></td>
+                        <td>{{ req.requested_by or '—' }}</td>
+                        <td><span class="badge bg-warning">{{ req.status or 'Pending' }}</span></td>
+                        <td>{{ format_currency(req.total_estimated or 0) }}</td>
+                        <td>
+                            <div class="btn-group btn-group-sm" role="group">
+                                <a href="/procurement/requests/{{ req.id }}" class="btn btn-info" title="View"><i class="bi bi-eye"></i></a>
+                                <form action="/procurement/requests/{{ req.id }}/approve" method="POST" class="d-inline">
+                                    <button type="submit" class="btn btn-success" title="Approve"><i class="bi bi-check2-circle"></i></button>
+                                </form>
+                                <form action="/procurement/requests/{{ req.id }}/reject" method="POST" class="d-inline">
+                                    <button type="submit" class="btn btn-danger" title="Reject"><i class="bi bi-x-circle"></i></button>
+                                </form>
+                            </div>
+                        </td>
+                    </tr>
+                    {% else %}
+                    <tr>
+                        <td colspan="5" class="text-center py-4">No procurement requests pending your approval.</td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,315 @@
+{% extends "base.html" %}
+
+{% block title %}HR Dashboard - CARE Initiative IMS{% endblock %}
+
+{% block content %}
+<div class="container-fluid mt-4">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <div>
+            <h2 class="mb-0">HR Dashboard</h2>
+            <p class="text-muted mb-0">Human Resources management and payroll control center.</p>
+        </div>
+        <div>
+            <a href="/employees" class="btn btn-primary me-2">
+                <i class="fas fa-users"></i> Manage Employees
+            </a>
+            <a href="/payroll" class="btn btn-success">
+                <i class="fas fa-cash-register"></i> Payroll Dashboard
+            </a>
+        </div>
+    </div>
+
+    {% if success %}
+    <div class="alert alert-success alert-dismissible fade show" role="alert">
+        {{ success.replace('+', ' ') }}
+        <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+    </div>
+    {% endif %}
+
+    <div class="row mb-4">
+        <div class="col-md-3">
+            <div class="card bg-primary text-white">
+                <div class="card-body">
+                    <h6>Total Employees</h6>
+                    <h3>{{ total_employees }}</h3>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="card bg-info text-white">
+                <div class="card-body">
+                    <h6>Payroll Runs</h6>
+                    <h3>{{ salary_runs }}</h3>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="card bg-success text-white">
+                <div class="card-body">
+                    <h6>Payroll Reports Pending</h6>
+                    <h3>{{ payroll_reports }}</h3>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="card bg-warning text-white">
+                <div class="card-body">
+                    <h6>Pending Leave Requests</h6>
+                    <h3>{{ pending_leave_requests }}</h3>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="card bg-danger text-white">
+                <div class="card-body">
+                    <h6>Pending Timesheets</h6>
+                    <h3>{{ pending_timesheets }}</h3>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="card bg-secondary text-white">
+                <div class="card-body">
+                    <h6>Salary Expense</h6>
+                    <h3>{{ "{:,.2f}".format(total_salary_expense) | format_currency }}</h3>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="card mb-4">
+        <div class="card-header">
+            <h5 class="mb-0">HR Quick Actions</h5>
+        </div>
+        <div class="card-body">
+            <div class="row g-3">
+                <div class="col-md-2">
+                    <a href="/add-employee" class="btn btn-outline-primary w-100">
+                        <i class="fas fa-user-plus"></i> Add Employee
+                    </a>
+                </div>
+                <div class="col-md-2">
+                    <a href="/employees" class="btn btn-outline-secondary w-100">
+                        <i class="fas fa-list"></i> Employee List
+                    </a>
+                </div>
+                <div class="col-md-2">
+                    <a href="/salary-components" class="btn btn-outline-success w-100">
+                        <i class="fas fa-cogs"></i> Salary Components
+                    </a>
+                </div>
+                <div class="col-md-2">
+                    <a href="/payroll-processing" class="btn btn-outline-info w-100">
+                        <i class="fas fa-calculator"></i> Process Payroll
+                    </a>
+                </div>
+                <div class="col-md-2">
+                    <a href="/timesheet/manage" class="btn btn-outline-primary w-100">
+                        <i class="fas fa-calendar-check"></i> Manage Timesheet
+                    </a>
+                </div>
+                <div class="col-md-2">
+                    <a href="/payroll-reports" class="btn btn-outline-dark w-100">
+                        <i class="fas fa-chart-bar"></i> Payroll Reports
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="card mb-4">
+        <div class="card-header">
+            <h5 class="mb-0">Pending Leave Requests</h5>
+        </div>
+        <div class="card-body">
+            {% if pending_leave_requests_list %}
+            <div class="table-responsive">
+                <table class="table table-sm">
+                    <thead>
+                        <tr>
+                            <th>Employee</th>
+                            <th>Leave Type</th>
+                            <th>From</th>
+                            <th>To</th>
+                            <th>Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for leave in pending_leave_requests_list %}
+                        <tr>
+                            <td>{{ leave.full_name or leave.employee_id }}</td>
+                            <td>{{ leave.leave_type or 'Leave' }}</td>
+                            <td>{{ leave.start_date }}</td>
+                            <td>{{ leave.end_date }}</td>
+                            <td>
+                                <button class="btn btn-success btn-sm me-1" onclick="approveLeave({{ leave.id }})">
+                                    <i class="fas fa-check"></i> Approve
+                                </button>
+                                <button class="btn btn-danger btn-sm" onclick="rejectLeave({{ leave.id }})">
+                                    <i class="fas fa-times"></i> Reject
+                                </button>
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+            {% else %}
+            <div class="alert alert-info mb-0">No pending leave requests.</div>
+            {% endif %}
+        </div>
+    </div>
+
+    <div class="card mb-4">
+        <div class="card-header">
+            <h5 class="mb-0">Pending Timesheets</h5>
+        </div>
+        <div class="card-body">
+            {% if recent_pending_timesheets %}
+            <div class="table-responsive">
+                <table class="table table-sm">
+                    <thead>
+                        <tr>
+                            <th>Employee</th>
+                            <th>Date</th>
+                            <th>Hours</th>
+                            <th>Project</th>
+                            <th>Task</th>
+                            <th>Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for timesheet in recent_pending_timesheets %}
+                        <tr>
+                            <td>{{ timesheet.full_name or timesheet.employee_id }}</td>
+                            <td>{{ timesheet.work_date }}</td>
+                            <td>{{ timesheet.hours_worked }}</td>
+                            <td>{{ timesheet.project or '-' }}</td>
+                            <td>{{ timesheet.task_description or '-' }}</td>
+                            <td>
+                                <button class="btn btn-success btn-sm me-1" onclick="approveTimesheet({{ timesheet.id }})">
+                                    <i class="fas fa-check"></i> Approve
+                                </button>
+                                <button class="btn btn-danger btn-sm" onclick="rejectTimesheet({{ timesheet.id }})">
+                                    <i class="fas fa-times"></i> Reject
+                                </button>
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+            {% else %}
+            <div class="alert alert-info mb-0">No pending timesheets.</div>
+            {% endif %}
+        </div>
+    </div>
+
+    <div class="card">
+        <div class="card-header">
+            <h5 class="mb-0">People & Payroll Highlights</h5>
+        </div>
+        <div class="card-body">
+            <ul class="list-group list-group-flush">
+                <li class="list-group-item">Strong audit control with payroll schedules and expense posting to accounting.</li>
+                <li class="list-group-item">Supports HR, Payroll, Finance, Admin, Procurement, and Audit roles.</li>
+                <li class="list-group-item">Print-ready payroll schedules and audit reports with logo support.</li>
+            </ul>
+        </div>
+    </div>
+</div>
+
+<script>
+function approveLeave(leaveId) {
+    if (confirm('Are you sure you want to approve this leave request?')) {
+        fetch(`/leave/approve/${leaveId}`, {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json',
+            },
+        })
+        .then(response => response.json())
+        .then(data => {
+            if (data.success) {
+                alert(data.message);
+                location.reload();
+            } else {
+                alert('Error: ' + data.error);
+            }
+        })
+        .catch(error => {
+            alert('Error: ' + error);
+        });
+    }
+}
+
+function rejectLeave(leaveId) {
+    if (confirm('Are you sure you want to reject this leave request?')) {
+        fetch(`/leave/reject/${leaveId}`, {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json',
+            },
+        })
+        .then(response => response.json())
+        .then(data => {
+            if (data.success) {
+                alert(data.message);
+                location.reload();
+            } else {
+                alert('Error: ' + data.error);
+            }
+        })
+        .catch(error => {
+            alert('Error: ' + error);
+        });
+    }
+}
+
+function approveTimesheet(timesheetId) {
+    if (confirm('Are you sure you want to approve this timesheet?')) {
+        fetch(`/timesheet/approve/${timesheetId}`, {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json',
+            },
+        })
+        .then(response => response.json())
+        .then(data => {
+            if (data.success) {
+                alert(data.message);
+                location.reload();
+            } else {
+                alert('Error: ' + data.error);
+            }
+        })
+        .catch(error => {
+            alert('Error: ' + error);
+        });
+    }
+}
+
+function rejectTimesheet(timesheetId) {
+    if (confirm('Are you sure you want to reject this timesheet?')) {
+        fetch(`/timesheet/reject/${timesheetId}`, {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json',
+            },
+        })
+        .then(response => response.json())
+        .then(data => {
+            if (data.success) {
+                alert(data.message);
+                location.reload();
+            } else {
+                alert('Error: ' + data.error);
+            }
+        })
+        .catch(error => {
+            alert('Error: ' + error);
+        });
+    }
+}
+</script>
+{% endblock %}

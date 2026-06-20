@@ -1,0 +1,9 @@
+{% extends "layout.html" %}
+
+{% block content %}
+  <h2>Error</h2>
+  <p>{{ error }}</p>
+  {% if back_url %}
+  <p><a href="{{ back_url }}">Back</a></p>
+  {% endif %}
+{% endblock %}

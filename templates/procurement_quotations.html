@@ -1,0 +1,63 @@
+{% extends "base.html" %}
+{% block title %}Quotations - CARE Initiative{% endblock %}
+
+{% block content %}
+<div class="container-fluid mt-4">
+    <div class="row mb-4">
+        <div class="col-md-8">
+            <h2><i class="bi bi-file-earmark-arrow-up"></i> Quotations</h2>
+            <p class="text-muted">Review supplier quotations to move approved offers into purchase orders.</p>
+        </div>
+        <div class="col-md-4 text-end">
+            <a href="/procurement/quotations/add" class="btn btn-success btn-lg"><i class="bi bi-plus-circle"></i> New Quotation</a>
+        </div>
+    </div>
+
+    {% if success_msg %}
+    <div class="alert alert-success alert-dismissible fade show" role="alert">
+        {{ success_msg }}
+        <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+    </div>
+    {% endif %}
+
+    <div class="card shadow-sm border-0">
+        <div class="table-responsive">
+            <table class="table table-hover mb-0">
+                <thead class="table-light">
+                    <tr>
+                        <th>Quotation</th>
+                        <th>RFQ</th>
+                        <th>Vendor</th>
+                        <th>Request</th>
+                        <th>Status</th>
+                        <th>Evaluation</th>
+                        <th>Total</th>
+                        <th>Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for quotation in quotations %}
+                    <tr>
+                        <td>{{ quotation.quotation_number or '—' }}</td>
+                        <td>{{ quotation.rfq_title or '—' }}</td>
+                        <td>{{ quotation.vendor_name or '—' }}</td>
+                        <td>{{ quotation.request_title or '—' }}</td>
+                        <td>{{ quotation.status }}</td>
+                        <td>{{ quotation.evaluation_status or 'Not Evaluated' }}</td>
+                        <td>₦{{ "%.2f"|format(quotation.total_amount or 0) }}</td>
+                        <td>
+                            <a href="/procurement/quotations/{{ quotation.id }}" class="btn btn-info btn-sm"><i class="bi bi-eye"></i></a>
+                            <a href="/procurement/quotation-evaluations/add?quotation_id={{ quotation.id }}" class="btn btn-warning btn-sm ms-1"><i class="bi bi-check2-circle"></i></a>
+                        </td>
+                    </tr>
+                    {% else %}
+                    <tr>
+                        <td colspan="7" class="text-center py-4">No quotations found.</td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+{% endblock %}

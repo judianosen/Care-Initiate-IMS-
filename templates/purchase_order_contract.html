@@ -1,0 +1,93 @@
+{% extends "base.html" %}
+{% block title %}Purchase Order Contract - CARE Initiative{% endblock %}
+
+{% block content %}
+<div class="container-fluid mt-4">
+    <div class="row mb-4">
+        <div class="col-md-8">
+            <h2><i class="bi bi-file-earmark-text"></i> Purchase Order Contract</h2>
+            <p class="text-muted">Review the contract draft for the selected purchase order and confirm stamp duty.</p>
+        </div>
+        <div class="col-md-4 text-end">
+            <a href="/procurement/purchase-orders/{{ purchase_order.id }}" class="btn btn-outline-secondary btn-lg">Back to PO</a>
+            <button class="btn btn-primary btn-lg ms-2" onclick="window.print()"><i class="bi bi-printer"></i> Print Contract</button>
+        </div>
+    </div>
+
+    <div class="card shadow-sm border-0 mb-4">
+        <div class="card-body">
+            <p class="mb-1"><strong>Purchase Order:</strong> PO-{{ purchase_order.id }}</p>
+            <p class="mb-1"><strong>Vendor:</strong> {{ purchase_order.vendor_name or '—' }}</p>
+            <p class="mb-1"><strong>Vendor TIN:</strong> {{ purchase_order.vendor_tin or '—' }}</p>
+            <p class="mb-1"><strong>Project:</strong> {{ purchase_order.project or '—' }}</p>
+            <p class="mb-1"><strong>Delivery Date:</strong> {{ purchase_order.delivery_date or '—' }}</p>
+            <p class="mb-1"><strong>Total Amount:</strong> ₦{{ '{:,.2f}'.format((purchase_order.total_amount or 0) | float) }}</p>
+            <p class="mb-1"><strong>Stamp Duty:</strong> ₦{{ '{:,.2f}'.format((stamp_duty or 0) | float) }} (0.75%)</p>
+            <p class="mb-1"><strong>Terms:</strong> {{ purchase_order.terms or 'Standard delivery terms apply.' }}</p>
+            <p class="mb-1"><strong>Notes:</strong> {{ purchase_order.notes or '—' }}</p>
+        </div>
+    </div>
+
+    <div class="card shadow-sm border-0 mb-4">
+        <div class="card-header bg-light">
+            <h5 class="mb-0">Contract Items</h5>
+        </div>
+        <div class="table-responsive">
+            <table class="table table-bordered mb-0">
+                <thead class="table-light">
+                    <tr>
+                        <th>Description</th>
+                        <th>Quantity</th>
+                        <th>Unit Cost</th>
+                        <th>Total Cost</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for item in items %}
+                    <tr>
+                        <td>{{ item.description }}</td>
+                        <td>{{ item.quantity }}</td>
+                        <td class="text-start">₦{{ '{:,.2f}'.format((item.unit_cost or 0) | float) }}</td>
+                        <td class="text-start">₦{{ '{:,.2f}'.format((item.total_cost or 0) | float) }}</td>
+                    </tr>
+                    {% else %}
+                    <tr>
+                        <td colspan="4" class="text-center">No contract items available.</td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <div class="card shadow-sm border-0 mb-4">
+        <div class="card-header bg-light">
+            <h5 class="mb-0">Contract Terms and Conditions</h5>
+        </div>
+        <div class="card-body">
+            <p>This Purchase Order Contract constitutes the binding agreement between the Organisation and the supplier for the provision of the goods and/or services described herein.</p>
+            <p>The supplier shall perform in accordance with the agreed specification, delivery schedule, pricing, quality requirements and applicable standards set forth in this document.</p>
+            <p>No amendment to the contract scope, price, delivery or other material terms is valid unless authorised in writing by the procurement officer.</p>
+            <p>Ownership and risk shall transfer to the Organisation only upon successful delivery, inspection, and formal acceptance of the goods or services.</p>
+            <p>Payment shall be made following satisfactory performance, acceptance of deliverables, and receipt of a correct invoice.</p>
+            <p>The supplier must comply with all applicable laws, regulatory requirements and the Organisation’s policies on ethics, anti-bribery, environmental responsibility and labour standards.</p>
+            <p>Failure to fulfil these obligations may result in rejection of delivery, suspension of payment, termination of the order, and other remedies under the procurement framework.</p>
+        </div>
+    </div>
+    <div class="row">
+        <div class="col-lg-6">
+            <div class="card shadow-sm border-0">
+                <div class="card-body">
+                    <p class="mb-1"><strong>Purchase Order Status:</strong> {{ purchase_order.status }}</p>
+                    <p class="mb-1"><strong>Contract Prepared:</strong> {{ 'Yes' if purchase_order.contract_prepared == 1 else 'No' }}</p>
+                </div>
+            </div>
+        </div>
+        <div class="col-lg-6 text-end">
+            <form action="/procurement/purchase-orders/{{ purchase_order.id }}/prepare-contract" method="POST" style="display:inline-block;">
+                <button type="submit" class="btn btn-primary">Mark Contract Prepared</button>
+            </form>
+        </div>
+    </div>
+</div>
+{% endblock %}

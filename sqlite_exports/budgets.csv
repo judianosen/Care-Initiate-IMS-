@@ -1,0 +1,8 @@
+id,project,account_code,account_name,subaccount_code,subaccount_name,detail,quantity,unit_cost,periods,total,currency
+1,MAX-CONSTRUCTION LTD,2000,Account Name,2100,Office Supplies,Office Related Supplies,1.0,20000.0,12,20000.0,USD
+2,EDUCATION,2000,Account Name,2100,Office Supplies,Some detail,1.0,120000.0,12,1440000.0,USD
+3,HEALTH,2000,Account Name,2100,Office Supplies,Some detail,1.0,2000.0,12,24000.0,USD
+4,LIVELIHOOD,2000,Account Name,,,Some detail,1.0,200000.0,6,1200000.0,USD
+5,MAX-CONSTRUCTION LTD,3000,Account Name,3100,Office Maintenance,Repair and maintenance around the office,1.0,200000.0,12,200000.0,USD
+6,MAX-CONSTRUCTION LTD,4000,Account Name,4100,Car Hire and maintenance,Car hire and Maintenance,1.0,1680000.0,12,1680000.0,USD
+7,HEALTH,G.,Account Name,,,Some detail,20.0,20000.0,12,4800000.0,USD

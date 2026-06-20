@@ -1,0 +1,15 @@
+id,username,password,role,last_password_change,password_reset_token,reset_token_expiry,failed_login_attempts,locked_until,is_active,created_at,updated_at,email,employee_id
+17,finance,fe56252813e21574d1511a350323f85b7d61e8f8ca46bb8832a1477a7250b748,finance,,,,0,,1,,,finance@careini.org,
+18,procurement,f7fc28148b709a3a3944f0084905815b9e57973cde595703f015f75c61567469,procurement,,,,0,,1,,,procurement@careini.org,
+19,audit,0b26f7caa1c2e5e3f11adfd22f47403ed214a1d4451117a18ea726b451a3aa61,audit,,,,0,,1,,,judianosen21@gmail.com,
+24,jude,03ac674216f3e15c761ee1a5e255f067953623c8b388b4459e13f978d7c846f4,other,,,,0,,1,,,judianosen21@gmail.com,
+25,staff,3e62842f873615a76f96a95c5b9719ab1555290ae7b8da1efec979eac88d9766,staff,,,,0,,1,2026-05-07 13:56:41,2026-05-07 13:56:41,staff@uromi.org,
+28,cr-005,$2b$12$.lpzfdtz.27QfVi6qk3AWuddzz6.ArP7WNCwLxyewJjCfYDJrGFr2,staff,,,,0,,1,,,sadikmuhammad33@gmail.com,CR-005
+30,cr-006,$2b$12$8bkMRf6Y9Ope0j6ncoDTO.t5JZechQVk.oTbpIRYZRIDJF.lmVWh2,staff,,,,0,,1,,,protection@careini.org,CR-006
+31,cr-0051,$2b$12$V99lbWubrGttgCtS7590M.ez8OiCRf0symaBKJBxz6.YjTe3F.dUW,,,,,0,,1,,,sadikmuhammad33@gmail.com,14
+35,cr-002,$2b$12$mYAtYj4cCNuU5fHtsxhyweNqEUEq7.v1dzJtaJLEQarFnb/31jmCW,staff,,,,0,,1,,,alijandro960@gmail.com,CR-002
+36,cr-003,$2b$12$DGzjGkraFnOauxG47AfA6uhh6OvZKJ9ATz1InpYplQveXVMlJP0E2,staff,,,,0,,1,,,judianose21@gmail.com,CR-003
+37,johnmanager,Test1234,staff,,,,0,,1,,,john@ngo.test,CR-002
+38,admin,b977d705e7396f46885127574a8b0437bd227774e3656047d29c0f91ad0940c5,admin,,,,0,,1,,,admin@test.local,
+39,johndoe,$2b$12$IAO03jfv23vx.wRtDrc6y.bqGfwgyJy5tWkzMPvWIGU.RBrrviWzK,,,,,0,,1,,,john.doe@ngo.local,16
+40,admin1,$2b$12$UOqy5Xh6r4QJkV8gVqLsUuOIH9mh072BvxvO.qtNZa5un987UceOG,staff,,,,0,,1,,,cr-004@gmail.com,17

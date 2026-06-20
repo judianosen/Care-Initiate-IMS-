@@ -1,0 +1,792 @@
+{% extends "base.html" %}
+
+{% block title %}Employee ID Card - {{ employee.first_name }} {{ employee.last_name }}{% endblock %}
+
+{% block content %}
+<style>
+    .id-card-container {
+        background: linear-gradient(135deg, #0f172a 0%, #1a3a3a 50%, #0f2e2e 100%);
+        min-height: 100vh;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        padding: 40px 20px;
+        font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    }
+
+    .id-card {
+        background: linear-gradient(135deg, #1e3a3a 0%, #0f2e2e 50%, #1a3a3a 100%);
+        border-radius: 20px;
+        box-shadow: 0 20px 60px rgba(0, 0, 0, 0.5), 0 0 40px rgba(34, 197, 94, 0.1);
+        padding: 40px;
+        max-width: 850px;
+        width: 100%;
+        border: 2px solid rgba(34, 197, 94, 0.3);
+        position: relative;
+        overflow: hidden;
+    }
+
+    .id-card::before {
+        content: '';
+        position: absolute;
+        top: 0;
+        left: 0;
+        right: 0;
+        bottom: 0;
+        background: 
+            radial-gradient(circle at top left, rgba(34, 197, 94, 0.05), transparent),
+            radial-gradient(circle at bottom right, rgba(59, 130, 246, 0.05), transparent);
+        pointer-events: none;
+        z-index: 0;
+    }
+
+    .id-card-content {
+        position: relative;
+        z-index: 1;
+    }
+
+    .id-card-header {
+        text-align: center;
+        margin-bottom: 30px;
+        padding-bottom: 20px;
+        border-bottom: 2px solid rgba(34, 197, 94, 0.3);
+    }
+
+    .id-card-header h3 {
+        color: #22c55e;
+        font-size: 28px;
+        font-weight: 700;
+        margin: 0 0 10px 0;
+        text-transform: uppercase;
+        letter-spacing: 2px;
+    }
+
+    .id-card-header p {
+        color: #94a3b8;
+        font-size: 12px;
+        margin: 0;
+        letter-spacing: 1.5px;
+    }
+
+    .id-card-body {
+        display: grid;
+        grid-template-columns: 200px 1fr;
+        gap: 30px;
+        margin-bottom: 30px;
+    }
+
+    .passport-section {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        gap: 15px;
+    }
+
+    .passport-frame {
+        width: 180px;
+        height: 220px;
+        background: linear-gradient(135deg, #0f2e2e 0%, #1a3a3a 100%);
+        border: 3px solid #22c55e;
+        border-radius: 8px;
+        overflow: hidden;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        position: relative;
+        box-shadow: inset 0 0 20px rgba(34, 197, 94, 0.1);
+    }
+
+    .passport-frame img {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+    }
+
+    .passport-placeholder {
+        width: 100%;
+        height: 100%;
+        background: linear-gradient(135deg, #1e3a3a 0%, #2d4a4a 100%);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        color: #64748b;
+        font-size: 14px;
+        text-align: center;
+        padding: 10px;
+    }
+
+    .passport-label {
+        color: #94a3b8;
+        font-size: 11px;
+        text-transform: uppercase;
+        letter-spacing: 1px;
+        font-weight: 600;
+    }
+
+    .passport-actions {
+        display: flex;
+        gap: 8px;
+        justify-content: centered;
+        margin-top: 10px;
+    }
+
+    .btn-upload {
+        background: rgba(34, 197, 94, 0.2);
+        color: #22c55e;
+        border: 1px solid rgba(34, 197, 94, 0.4);
+        padding: 6px 12px;
+        border-radius: 6px;
+        font-size: 11px;
+        cursor: pointer;
+        transition: all 0.3s ease;
+        text-transform: uppercase;
+        letter-spacing: 0.5px;
+        font-weight: 600;
+    }
+
+    .btn-upload:hover {
+        background: rgba(34, 197, 94, 0.3);
+        border-color: rgba(34, 197, 94, 0.6);
+    }
+
+    /* Modal Styles */
+    .modal {
+        display: none;
+        position: fixed;
+        z-index: 1000;
+        left: 0;
+        top: 0;
+        width: 100%;
+        height: 100%;
+        background-color: rgba(0, 0, 0, 0.7);
+        animation: fadeIn 0.3s ease;
+    }
+
+    .modal.show {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+    }
+
+    @keyframes fadeIn {
+        from { opacity: 0; }
+        to { opacity: 1; }
+    }
+
+    .modal-content {
+        background: linear-gradient(135deg, #1e3a3a 0%, #0f2e2e 50%, #1a3a3a 100%);
+        border: 2px solid rgba(34, 197, 94, 0.3);
+        border-radius: 12px;
+        padding: 30px;
+        width: 90%;
+        max-width: 500px;
+        box-shadow: 0 20px 60px rgba(0, 0, 0, 0.8);
+        animation: slideUp 0.3s ease;
+    }
+
+    @keyframes slideUp {
+        from { transform: translateY(50px); opacity: 0; }
+        to { transform: translateY(0); opacity: 1; }
+    }
+
+    .modal-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-bottom: 20px;
+        padding-bottom: 15px;
+        border-bottom: 2px solid rgba(34, 197, 94, 0.3);
+    }
+
+    .modal-header h2 {
+        color: #22c55e;
+        font-size: 20px;
+        margin: 0;
+    }
+
+    .close {
+        color: #94a3b8;
+        font-size: 28px;
+        font-weight: bold;
+        cursor: pointer;
+        transition: color 0.3s ease;
+        line-height: 1;
+    }
+
+    .close:hover,
+    .close:focus {
+        color: #22c55e;
+    }
+
+    .form-group {
+        margin-bottom: 20px;
+    }
+
+    .form-group label {
+        display: block;
+        color: #e2e8f0;
+        font-size: 14px;
+        font-weight: 600;
+        margin-bottom: 10px;
+    }
+
+    .file-input-wrapper {
+        position: relative;
+        overflow: hidden;
+        display: inline-block;
+        width: 100%;
+    }
+
+    .file-input-wrapper input[type=file] {
+        position: absolute;
+        left: -9999px;
+    }
+
+    .file-input-label {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 10px;
+        background: rgba(34, 197, 94, 0.1);
+        border: 2px dashed rgba(34, 197, 94, 0.4);
+        border-radius: 8px;
+        padding: 40px 20px;
+        cursor: pointer;
+        transition: all 0.3s ease;
+        color: #cbd5e1;
+    }
+
+    .file-input-wrapper:hover .file-input-label {
+        background: rgba(34, 197, 94, 0.15);
+        border-color: rgba(34, 197, 94, 0.6);
+        color: #22c55e;
+    }
+
+    .file-name {
+        color: #22c55e;
+        font-size: 13px;
+        margin-top: 10px;
+        word-break: break-all;
+    }
+
+    .btn-upload-submit,
+    .btn-upload-cancel {
+        padding: 10px 20px;
+        border-radius: 8px;
+        border: none;
+        cursor: pointer;
+        font-weight: 600;
+        font-size: 13px;
+        text-transform: uppercase;
+        letter-spacing: 0.5px;
+        transition: all 0.3s ease;
+    }
+
+    .btn-upload-submit {
+        background: linear-gradient(135deg, #22c55e 0%, #16a34a 100%);
+        color: #0f172a;
+        width: 100%;
+    }
+
+    .btn-upload-submit:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 8px 20px rgba(34, 197, 94, 0.3);
+    }
+
+    .btn-upload-cancel {
+        background: rgba(94, 109, 124, 0.2);
+        color: #cbd5e1;
+        border: 1px solid rgba(94, 109, 124, 0.3);
+        width: 100%;
+        margin-top: 10px;
+    }
+
+    .btn-upload-cancel:hover {
+        background: rgba(94, 109, 124, 0.3);
+    }
+
+    .upload-status {
+        padding: 12px;
+        border-radius: 8px;
+        margin-top: 15px;
+        display: none;
+        font-size: 13px;
+    }
+
+    .upload-status.success {
+        background: rgba(34, 197, 94, 0.1);
+        color: #22c55e;
+        border: 1px solid rgba(34, 197, 94, 0.3);
+        display: block;
+    }
+
+    .upload-status.error {
+        background: rgba(239, 68, 68, 0.1);
+        color: #ef4444;
+        border: 1px solid rgba(239, 68, 68, 0.3);
+        display: block;
+    }
+
+    .employee-info {
+        display: flex;
+        flex-direction: column;
+        gap: 20px;
+    }
+
+    .employee-header {
+        border-bottom: 2px solid rgba(34, 197, 94, 0.3);
+        padding-bottom: 15px;
+    }
+
+    .employee-name {
+        color: #f1f5f9;
+        font-size: 26px;
+        font-weight: 700;
+        margin: 0 0 5px 0;
+    }
+
+    .employee-designation {
+        color: #22c55e;
+        font-size: 14px;
+        font-weight: 600;
+        margin: 0 0 8px 0;
+        text-transform: uppercase;
+        letter-spacing: 1px;
+    }
+
+    .employee-department {
+        color: #94a3b8;
+        font-size: 12px;
+        margin: 0;
+    }
+
+    .info-grid {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 15px;
+    }
+
+    .info-item {
+        background: rgba(34, 197, 94, 0.05);
+        padding: 12px 15px;
+        border-radius: 8px;
+        border-left: 3px solid #22c55e;
+    }
+
+    .info-label {
+        color: #94a3b8;
+        font-size: 10px;
+        text-transform: uppercase;
+        letter-spacing: 1px;
+        font-weight: 600;
+        margin-bottom: 5px;
+    }
+
+    .info-value {
+        color: #e2e8f0;
+        font-size: 13px;
+        font-weight: 500;
+    }
+
+    .id-badge {
+        background: linear-gradient(135deg, #22c55e 0%, #16a34a 100%);
+        color: #0f172a;
+        padding: 8px 16px;
+        border-radius: 6px;
+        font-weight: 700;
+        font-size: 12px;
+        text-transform: uppercase;
+        letter-spacing: 1px;
+        display: inline-block;
+        align-self: flex-start;
+        margin-top: 10px;
+    }
+
+    .qr-section {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        gap: 12px;
+        margin: 30px 0;
+        padding: 25px;
+        background: rgba(34, 197, 94, 0.08);
+        border: 2px dashed rgba(34, 197, 94, 0.3);
+        border-radius: 12px;
+    }
+
+    .qr-label {
+        color: #94a3b8;
+        font-size: 11px;
+        text-transform: uppercase;
+        letter-spacing: 1px;
+        font-weight: 600;
+    }
+
+    .qr-code-frame {
+        background: #f1f5f9;
+        padding: 10px;
+        border-radius: 8px;
+        box-shadow: 0 4px 15px rgba(0, 0, 0, 0.3);
+    }
+
+    .qr-code-frame img {
+        width: 180px;
+        height: 180px;
+        display: block;
+    }
+
+    .qr-instruction {
+        color: #cbd5e1;
+        font-size: 11px;
+        text-align: center;
+        margin-top: 8px;
+    }
+
+    .card-footer {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        padding-top: 20px;
+        border-top: 2px solid rgba(34, 197, 94, 0.3);
+        gap: 15px;
+        flex-wrap: wrap;
+    }
+
+    .btn-group {
+        display: flex;
+        gap: 12px;
+        flex-wrap: wrap;
+    }
+
+    .btn {
+        padding: 12px 24px;
+        border-radius: 8px;
+        font-weight: 600;
+        font-size: 13px;
+        border: none;
+        cursor: pointer;
+        transition: all 0.3s ease;
+        text-transform: uppercase;
+        letter-spacing: 1px;
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+    }
+
+    .btn-back {
+        background: rgba(94, 109, 124, 0.2);
+        color: #cbd5e1;
+        border: 1px solid rgba(94, 109, 124, 0.3);
+    }
+
+    .btn-back:hover {
+        background: rgba(94, 109, 124, 0.3);
+        border-color: rgba(94, 109, 124, 0.5);
+    }
+
+    .btn-print {
+        background: linear-gradient(135deg, #22c55e 0%, #16a34a 100%);
+        color: #0f172a;
+        border: none;
+    }
+
+    .btn-print:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 8px 20px rgba(34, 197, 94, 0.3);
+    }
+
+    @media print {
+        .id-card-container {
+            background: white;
+            padding: 0;
+        }
+
+        .id-card {
+            box-shadow: none;
+            border: none;
+            padding: 20px;
+        }
+
+        .card-footer {
+            display: none;
+        }
+    }
+
+    @media (max-width: 768px) {
+        .id-card {
+            padding: 25px;
+        }
+
+        .id-card-body {
+            grid-template-columns: 1fr;
+            gap: 20px;
+        }
+
+        .info-grid {
+            grid-template-columns: 1fr;
+        }
+
+        .employee-name {
+            font-size: 22px;
+        }
+
+        .card-footer {
+            flex-direction: column;
+            align-items: stretch;
+        }
+
+        .btn-group {
+            flex-direction: column;
+        }
+
+        .btn {
+            justify-content: center;
+        }
+    }
+</style>
+
+<div class="id-card-container">
+    <div class="id-card">
+        <div class="id-card-content">
+            <!-- Header -->
+            <div class="id-card-header">
+                <h3><i class="fas fa-id-card"></i> Staff ID Card</h3>
+                <p>Employee Authorization Document</p>
+            </div>
+
+            <!-- Main Content -->
+            <div class="id-card-body">
+                <!-- Passport Section -->
+                <div class="passport-section">
+                    <div class="passport-frame">
+                        {% if employee.passport_photo %}
+                            <img src="{{ employee.passport_photo }}" alt="Passport photo for {{ employee.first_name }} {{ employee.last_name }}">
+                        {% else %}
+                            <div class="passport-placeholder">
+                                <i class="fas fa-camera" style="font-size: 40px; color: #22c55e; opacity: 0.3;"></i>
+                            </div>
+                        {% endif %}
+                    </div>
+                    <div class="passport-label">Passport Photo</div>
+                    <button type="button" class="btn-upload" onclick="openUploadModal();">Upload Photo</button>
+                </div>
+
+                <!-- Employee Info -->
+                <div class="employee-info">
+                    <div class="employee-header">
+                        <h2 class="employee-name">{{ employee.first_name }} {{ employee.last_name }}</h2>
+                        <p class="employee-designation">{{ employee.position or 'Staff Member' }}</p>
+                        <p class="employee-department">{{ employee.department or 'Department' }}</p>
+                        <span class="id-badge">{{ employee.employee_id }}</span>
+                    </div>
+
+                    <div class="info-grid">
+                        <div class="info-item">
+                            <div class="info-label"><i class="fas fa-envelope"></i> Email</div>
+                            <div class="info-value">{{ employee.email or '—' }}</div>
+                        </div>
+                        <div class="info-item">
+                            <div class="info-label"><i class="fas fa-phone"></i> Phone</div>
+                            <div class="info-value">{{ employee.phone or '—' }}</div>
+                        </div>
+                        <div class="info-item">
+                            <div class="info-label"><i class="fas fa-briefcase"></i> Employment</div>
+                            <div class="info-value">{{ employee.employment_type or '—' }}</div>
+                        </div>
+                        <div class="info-item">
+                            <div class="info-label"><i class="fas fa-calendar-alt"></i> Hire Date</div>
+                            <div class="info-value">{{ employee.hire_date or '—' }}</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Upload Modal -->
+            <div id="uploadModal" class="modal" aria-hidden="true">
+                <div class="modal-content">
+                    <div class="modal-header">
+                        <h2>Upload Passport Photo</h2>
+                        <span class="close" onclick="closeUploadModal();">&times;</span>
+                    </div>
+                    <form id="uploadForm">
+                        <div class="form-group">
+                            <label for="passportFile">Choose a photo</label>
+                            <div class="file-input-wrapper">
+                                <label class="file-input-label" for="passportFile">
+                                    <i class="fas fa-upload"></i>
+                                    <span>Select JPG, PNG, GIF or WebP</span>
+                                </label>
+                                <input id="passportFile" type="file" name="file" accept="image/jpeg,image/png,image/gif,image/webp" required>
+                            </div>
+                            <div id="selectedFileName" class="file-name"></div>
+                        </div>
+                        <div class="upload-status" id="uploadStatus"></div>
+                        <button type="submit" class="btn-upload-submit">Upload Photo</button>
+                        <button type="button" class="btn-upload-cancel" onclick="closeUploadModal();">Cancel</button>
+                    </form>
+                </div>
+            </div>
+            
+            <!-- QR Code Section -->
+            {% if qr_img_data %}
+            <div class="qr-section">
+                <div class="qr-label"><i class="fas fa-qrcode"></i> Employee Portal Access</div>
+                <div class="qr-code-frame">
+                    <img src="{{ qr_img_data }}" alt="Employee portal QR code" title="Point this at your phone or the built-in scanner to open your portal">
+                </div>
+                <div class="qr-instruction">📱 Scan with your phone or use the built-in portal scanner to login instantly — or <a href="/portal/login#scan">open the built-in browser scanner</a>.</div>
+                
+                {% if qr_login_url %}
+                <div style="margin-top:12px;text-align:center;">
+                    <a href="{{ qr_login_url }}" class="btn btn-sm btn-primary" style="display:inline-block;padding:8px 16px;font-size:13px;border-radius:6px;text-decoration:none;color:white;background:linear-gradient(135deg, #667eea 0%, #764ba2 100%);font-weight:600;">
+                        <i class="fas fa-arrow-right"></i> Quick Access to Portal
+                    </a>
+                </div>
+                {% endif %}
+            </div>
+            {% endif %}
+
+            <!-- Footer -->
+            <div class="card-footer">
+                <div class="btn-group">
+                    <a href="/employees" class="btn btn-back">
+                        <i class="fas fa-arrow-left"></i> Back to Employee List
+                    </a>
+                    <button type="button" class="btn btn-print" onclick="window.print();">
+                        <i class="fas fa-print"></i> Print ID Card
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+        <!-- Upload & modal scripts -->
+        <script>
+            const uploadModal = document.getElementById('uploadModal');
+            const passportFile = document.getElementById('passportFile');
+            const selectedFileName = document.getElementById('selectedFileName');
+            const uploadStatus = document.getElementById('uploadStatus');
+            const uploadForm = document.getElementById('uploadForm');
+            const passportFrame = document.querySelector('.passport-frame');
+
+            function openUploadModal() {
+                if (uploadModal) {
+                    uploadModal.classList.add('show');
+                    uploadModal.setAttribute('aria-hidden', 'false');
+                }
+            }
+
+            function closeUploadModal() {
+                if (uploadModal) {
+                    uploadModal.classList.remove('show');
+                    uploadModal.setAttribute('aria-hidden', 'true');
+                }
+                if (passportFile) {
+                    passportFile.value = '';
+                }
+                if (selectedFileName) selectedFileName.textContent = '';
+                if (uploadStatus) {
+                    uploadStatus.className = 'upload-status';
+                    uploadStatus.style.display = 'none';
+                    uploadStatus.textContent = '';
+                }
+            }
+
+            if (passportFile) {
+                passportFile.addEventListener('change', function (e) {
+                    const f = e.target.files[0];
+                    if (!f) return;
+                    selectedFileName.textContent = f.name;
+
+                    // show preview in the passport frame
+                    const reader = new FileReader();
+                    reader.onload = function (ev) {
+                        let img = passportFrame.querySelector('img');
+                        if (!img) {
+                            img = document.createElement('img');
+                            passportFrame.innerHTML = '';
+                            passportFrame.appendChild(img);
+                        }
+                        img.src = ev.target.result;
+                        img.alt = 'Selected passport preview';
+                    };
+                    reader.readAsDataURL(f);
+                });
+            }
+
+            if (uploadForm) {
+                uploadForm.addEventListener('submit', async function (e) {
+                    e.preventDefault();
+                    if (!passportFile || !passportFile.files || passportFile.files.length === 0) {
+                        if (uploadStatus) {
+                            uploadStatus.className = 'upload-status error';
+                            uploadStatus.textContent = 'Please choose a file to upload.';
+                        }
+                        return;
+                    }
+
+                    const file = passportFile.files[0];
+                    const form = new FormData();
+                    form.append('file', file);
+
+                    const submitBtn = uploadForm.querySelector('.btn-upload-submit');
+                    if (submitBtn) submitBtn.disabled = true;
+
+                    // employee id from template
+                    const employeeId = "{{ employee.employee_id }}";
+                    try {
+                        const resp = await fetch(`/employee/${employeeId}/upload-photo`, {
+                            method: 'POST',
+                            body: form
+                        });
+
+                        if (!resp.ok) {
+                            const text = await resp.text();
+                            throw new Error(text || 'Upload failed');
+                        }
+
+                        const data = await resp.json();
+                        if (data && data.success) {
+                            if (uploadStatus) {
+                                uploadStatus.className = 'upload-status success';
+                                uploadStatus.textContent = data.message || 'Upload successful';
+                            }
+
+                            // Update image src to new photo URL (use absolute path returned)
+                            if (data.photo_url) {
+                                let img = passportFrame.querySelector('img');
+                                if (!img) {
+                                    img = document.createElement('img');
+                                    passportFrame.innerHTML = '';
+                                    passportFrame.appendChild(img);
+                                }
+                                img.src = data.photo_url;
+                                img.alt = 'Passport photo';
+                            }
+
+                            // close modal after short delay
+                            setTimeout(() => {
+                                closeUploadModal();
+                            }, 900);
+                        } else {
+                            throw new Error((data && data.message) || 'Upload failed');
+                        }
+                    } catch (err) {
+                        if (uploadStatus) {
+                            uploadStatus.className = 'upload-status error';
+                            uploadStatus.textContent = err.message || 'Upload error';
+                        }
+                    } finally {
+                        if (submitBtn) submitBtn.disabled = false;
+                    }
+                });
+            }
+
+            // Close modal when clicking outside content
+            if (uploadModal) {
+                uploadModal.addEventListener('click', function (e) {
+                    if (e.target === uploadModal) closeUploadModal();
+                });
+            }
+        </script>
+        {% endblock %}
