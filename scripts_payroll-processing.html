@@ -1,0 +1,1103 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Payroll Processing - CARE Initiative IMS</title>
+  
+    <!-- Google Fonts: Inter -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <!-- Bootstrap 5 CSS -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet" integrity="sha384-QWTKZyjpPEjISv5WaRU9OFeRpok6YctnYmDr5pNlyT2bRjXh0JMhjY6hW+ALEwIH" crossorigin="anonymous">
+  
+    <!-- Bootstrap Icons -->
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+  
+    <!-- Chart.js (if you need charts on dashboard/reports) -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  
+    <!-- Your custom styles -->
+    <link rel="stylesheet" href="/static/style.css">
+  
+    <link rel="icon" href="/static/favicon.ico" type="image/x-icon">
+  
+    <style>
+        :root {
+            --sidebar-width: 240px;
+            --sidebar-bg: #0d1a2b;
+            --sidebar-hover: #1e3a5f;
+            --active-bg: #2c5282;
+        }
+      
+        body {
+            min-height: 100vh;
+            background-color: #f5f7fa;
+        }
+        .print-header-only {
+            display: none;
+            align-items: center;
+            gap: 12px;
+            padding: 12px 0;
+            margin-bottom: 16px;
+            border-bottom: 1px solid #ccc;
+        }
+        .print-header-only img {
+            max-height: 70px;
+            width: auto;
+        }
+        .print-header-text {
+            font-size: 18px;
+            font-weight: 700;
+            line-height: 1.1;
+        }
+      
+        .sidebar {
+            width: var(--sidebar-width);
+            background-color: var(--sidebar-bg);
+            color: white;
+            transition: transform 0.3s ease-in-out;
+            position: fixed;
+            top: 0;
+            bottom: 0;
+            left: 0;
+            z-index: 1030;
+            overflow-y: auto;
+        }
+      
+        .sidebar-header {
+            padding: 1.25rem 1rem;
+            border-bottom: 1px solid rgba(255,255,255,0.1);
+        }
+      
+        .sidebar-heading {
+            padding: 0.75rem 1.5rem 0.25rem;
+            font-size: 0.85rem;
+            font-weight: 600;
+            color: rgba(255,255,255,0.6);
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+      
+        .nav-link {
+            color: rgba(255,255,255,0.85);
+            padding: 0.75rem 1rem;
+            border-radius: 0.375rem;
+            margin: 0.25rem 0.75rem;
+            transition: all 0.2s;
+        }
+      
+        .nav-link:hover,
+        .nav-link:focus {
+            background-color: var(--sidebar-hover);
+            color: white;
+        }
+      
+        .nav-link.active {
+            background-color: var(--active-bg);
+            color: white;
+            font-weight: 500;
+        }
+      
+        .main-content {
+            margin-left: var(--sidebar-width);
+            transition: margin-left 0.3s ease-in-out;
+            padding: 1.5rem;
+        }
+      
+        @media (max-width: 991.98px) {
+            .sidebar {
+                transform: translateX(-100%);
+            }
+            .sidebar.show {
+                transform: translateX(0);
+            }
+            .main-content {
+                margin-left: 0;
+            }
+        }
+
+        /* Print styles - hide sidebar and maximize content area */
+        @media print {
+            @page {
+                margin: 0.5in;
+                size: A4 portrait;
+            }
+            .sidebar {
+                display: none !important;
+            }
+            .main-content {
+                margin-left: 0 !important;
+                padding: 0.5rem !important;
+                width: 100% !important;
+            }
+            .btn,
+            button,
+            .sidebar-toggle,
+            .btn-close {
+                display: none !important;
+            }
+            body {
+                background-color: white !important;
+            }
+            .print-header-only {
+                display: flex !important;
+            }
+            table th,
+            table td {
+                text-align: left !important;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="print-header-only">
+        <img src="/static/logo.png" alt="CARE Initiative Logo">
+        <div class="print-header-text">CARE Initiative</div>
+    </div>
+    <!-- Sidebar -->
+    <div class="sidebar" id="sidebar">
+        <div class="sidebar-header">
+            <h4 class="mb-0">
+                <i class="bi bi-heart-fill me-2 text-danger"></i>
+                NGO Finance
+            </h4>
+            
+        </div>
+
+        <nav class="nav flex-column mt-3">
+            <!-- Main Navigation -->
+            <a class="nav-link" href="/">
+                <i class="bi bi-house-door me-2"></i> Dashboard
+            </a>
+            <a class="nav-link" href="/donations">
+                <i class="bi bi-currency-dollar me-2"></i> Donations
+            </a>
+            <a class="nav-link" href="/expenses">
+                <i class="bi bi-cart-dash me-2"></i> Expenses
+            </a>
+            <a class="nav-link" href="/ledger-page">
+                <i class="bi bi-journal-text me-2"></i> Ledger
+            </a>
+            <a class="nav-link" href="/projects">
+                <i class="bi bi-folder-check me-2"></i> Projects
+            </a>
+            <a class="nav-link" href="/vendors">
+                <i class="bi bi-people me-2"></i> Vendors
+            </a>
+            <a class="nav-link" href="/procurement">
+                <i class="bi bi-box-seam me-2"></i> Procurement
+            </a>
+            <a class="nav-link" href="/procurement/cba">
+                <i class="bi bi-bar-chart-line me-2"></i> CBA Module
+            </a>
+            
+            
+            <a class="nav-link" href="/payroll">
+                <i class="bi bi-cash-stack me-2"></i> Payroll Dashboard
+            </a>
+            <a class="nav-link" href="/employees">
+                <i class="bi bi-person-lines-fill me-2"></i> Employees
+            </a>
+            <a class="nav-link" href="/hr">
+                <i class="bi bi-briefcase me-2"></i> HR Dashboard
+            </a>
+            <a class="nav-link" href="/salary-components">
+                <i class="bi bi-gear me-2"></i> Salary Components
+            </a>
+            <a class="nav-link" href="/payroll-processing">
+                <i class="bi bi-calculator me-2"></i> Process Payroll
+            </a>
+            <a class="nav-link" href="/payroll-reports">
+                <i class="bi bi-file-earmark-bar-graph me-2"></i> Payroll Reports
+            </a>
+            <a class="nav-link" href="/payment-schedules">
+                <i class="bi bi-list-ul me-2"></i> Payment Schedules
+            </a>
+            <a class="nav-link" href="/timesheet">
+                <i class="bi bi-calendar-check me-2"></i> My Timesheet
+            </a>
+            <a class="nav-link" href="/timesheet/manage">
+                <i class="bi bi-calendar-event me-2"></i> Manage Timesheets
+            </a>
+            
+
+            <!-- Master Data Section -->
+            <div class="sidebar-heading mt-4">Master Data</div>
+            
+            <a class="nav-link " href="/chart-of-accounts">
+                <i class="bi bi-list-check me-2"></i> Chart of Accounts
+            </a>
+
+            <!-- Financial Planning -->
+            <a class="nav-link" href="/budgets">
+                <i class="bi bi-calculator me-2"></i> Budgets
+            </a>
+
+            <!-- Reports -->
+            <a class="nav-link" href="/reports">
+                <i class="bi bi-graph-up me-2"></i> Reports
+            </a>
+
+            <!-- Account Settings Section -->
+            <div class="sidebar-heading mt-4">Account</div>
+            <a class="nav-link" href="/change-password">
+                <i class="bi bi-lock me-2"></i> Change Password
+            </a>
+            
+            <a class="nav-link" href="/logout">
+                <i class="bi bi-box-arrow-right me-2"></i> Logout
+            </a>
+            <a class="nav-link" href="/forgot-password">
+                <i class="bi bi-key me-2"></i> Forgot Password
+            </a>
+        </nav>
+    </div>
+
+    <!-- Mobile Toggle Button (only visible on small screens) -->
+    <button class="btn btn-primary d-lg-none position-fixed m-3"
+            type="button"
+            data-bs-toggle="offcanvas"
+            data-bs-target="#sidebar"
+            aria-controls="sidebar"
+            style="z-index: 1040; top: 0; left: 0;">
+        <i class="bi bi-list fs-4"></i>
+    </button>
+
+    <!-- Main Content -->
+    <div class="main-content">
+        
+<div class="container-fluid mt-4">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <h2 class="mb-0">Payroll Processing</h2>
+        <a href="/payroll" class="btn btn-secondary">
+            <i class="fas fa-arrow-left"></i> Back to Payroll Dashboard
+        </a>
+    </div>
+
+    <!-- Processing Form -->
+    <div class="card mb-4">
+        <div class="card-header">
+            <h5 class="mb-0">Create New Payroll Run</h5>
+        </div>
+        <div class="card-body">
+            
+            <form id="payrollForm" method="post" action="/process-payroll">
+                <div class="row">
+                    <div class="col-md-4 mb-3">
+                        <label for="payroll_period" class="form-label">Payroll Period *</label>
+                        <input type="text" class="form-control" id="payroll_period" name="payroll_period"
+                               placeholder="e.g., January 2024" required>
+                        <small class="text-muted">Month and year for this payroll run</small>
+                    </div>
+                    <div class="col-md-4 mb-3">
+                        <label for="pay_date" class="form-label">Pay Date *</label>
+                        <input type="date" class="form-control" id="pay_date" name="pay_date" required>
+                        <small class="text-muted">Date when salaries will be paid</small>
+                    </div>
+                    <div class="col-md-4 mb-3">
+                        <label class="form-label">Select Employees *</label>
+                        <div class="form-check">
+                            <input class="form-check-input" type="checkbox" id="select_all" onchange="toggleAllEmployees()">
+                            <label class="form-check-label" for="select_all">
+                                <strong>Select All Employees</strong>
+                            </label>
+                        </div>
+                    </div>
+                </div>
+
+                
+                    <div class="row">
+                        <div class="col-12">
+                            <label class="form-label">Employees to Include in Payroll:</label>
+                            <div class="border rounded p-3" style="max-height: 300px; overflow-y: auto;">
+                                <div class="row">
+                                    
+                                    <div class="col-md-6 col-lg-4 mb-2">
+                                        <div class="form-check">
+                                            <input class="form-check-input employee-checkbox" type="checkbox"
+                                                   id="emp_22" name="employee_ids" value="22">
+                                            <label class="form-check-label" for="emp_22">
+                                                <strong>Test3 Employee3</strong>
+                                                <br>
+                                                <small class="text-muted">
+                                                    EMP-NEW-003 • No Dept •
+                                                    60,000
+                                                </small>
+                                            </label>
+                                        </div>
+                                    </div>
+                                    
+                                    <div class="col-md-6 col-lg-4 mb-2">
+                                        <div class="form-check">
+                                            <input class="form-check-input employee-checkbox" type="checkbox"
+                                                   id="emp_21" name="employee_ids" value="21">
+                                            <label class="form-check-label" for="emp_21">
+                                                <strong>Test2 Employee2</strong>
+                                                <br>
+                                                <small class="text-muted">
+                                                    EMP-NEW-002 • No Dept •
+                                                    55,000
+                                                </small>
+                                            </label>
+                                        </div>
+                                    </div>
+                                    
+                                    <div class="col-md-6 col-lg-4 mb-2">
+                                        <div class="form-check">
+                                            <input class="form-check-input employee-checkbox" type="checkbox"
+                                                   id="emp_20" name="employee_ids" value="20">
+                                            <label class="form-check-label" for="emp_20">
+                                                <strong>Test Employee</strong>
+                                                <br>
+                                                <small class="text-muted">
+                                                    EMP-NEW-001 • No Dept •
+                                                    50,000
+                                                </small>
+                                            </label>
+                                        </div>
+                                    </div>
+                                    
+                                    <div class="col-md-6 col-lg-4 mb-2">
+                                        <div class="form-check">
+                                            <input class="form-check-input employee-checkbox" type="checkbox"
+                                                   id="emp_16" name="employee_ids" value="16">
+                                            <label class="form-check-label" for="emp_16">
+                                                <strong>John Doe</strong>
+                                                <br>
+                                                <small class="text-muted">
+                                                    EMP001 • Finance •
+                                                    50,000
+                                                </small>
+                                            </label>
+                                        </div>
+                                    </div>
+                                    
+                                    <div class="col-md-6 col-lg-4 mb-2">
+                                        <div class="form-check">
+                                            <input class="form-check-input employee-checkbox" type="checkbox"
+                                                   id="emp_15" name="employee_ids" value="15">
+                                            <label class="form-check-label" for="emp_15">
+                                                <strong>Ali Mohammed Abdullahi</strong>
+                                                <br>
+                                                <small class="text-muted">
+                                                    CR-002 • Program •
+                                                    250,000
+                                                </small>
+                                            </label>
+                                        </div>
+                                    </div>
+                                    
+                                    <div class="col-md-6 col-lg-4 mb-2">
+                                        <div class="form-check">
+                                            <input class="form-check-input employee-checkbox" type="checkbox"
+                                                   id="emp_14" name="employee_ids" value="14">
+                                            <label class="form-check-label" for="emp_14">
+                                                <strong>Sadique Muhammed</strong>
+                                                <br>
+                                                <small class="text-muted">
+                                                    CR-005 • Nutrition •
+                                                    150,000
+                                                </small>
+                                            </label>
+                                        </div>
+                                    </div>
+                                    
+                                    <div class="col-md-6 col-lg-4 mb-2">
+                                        <div class="form-check">
+                                            <input class="form-check-input employee-checkbox" type="checkbox"
+                                                   id="emp_13" name="employee_ids" value="13">
+                                            <label class="form-check-label" for="emp_13">
+                                                <strong>Janada Gadzama</strong>
+                                                <br>
+                                                <small class="text-muted">
+                                                    CR-006 • Program •
+                                                    100,000
+                                                </small>
+                                            </label>
+                                        </div>
+                                    </div>
+                                    
+                                    <div class="col-md-6 col-lg-4 mb-2">
+                                        <div class="form-check">
+                                            <input class="form-check-input employee-checkbox" type="checkbox"
+                                                   id="emp_12" name="employee_ids" value="12">
+                                            <label class="form-check-label" for="emp_12">
+                                                <strong>Jude Oko-Oboh</strong>
+                                                <br>
+                                                <small class="text-muted">
+                                                    CR-003 • Operation •
+                                                    100,000
+                                                </small>
+                                            </label>
+                                        </div>
+                                    </div>
+                                    
+                                    <div class="col-md-6 col-lg-4 mb-2">
+                                        <div class="form-check">
+                                            <input class="form-check-input employee-checkbox" type="checkbox"
+                                                   id="emp_7" name="employee_ids" value="7">
+                                            <label class="form-check-label" for="emp_7">
+                                                <strong>Test User</strong>
+                                                <br>
+                                                <small class="text-muted">
+                                                    TEST12345 • No Dept •
+                                                    1,000
+                                                </small>
+                                            </label>
+                                        </div>
+                                    </div>
+                                    
+                                    <div class="col-md-6 col-lg-4 mb-2">
+                                        <div class="form-check">
+                                            <input class="form-check-input employee-checkbox" type="checkbox"
+                                                   id="emp_6" name="employee_ids" value="6">
+                                            <label class="form-check-label" for="emp_6">
+                                                <strong>Test User</strong>
+                                                <br>
+                                                <small class="text-muted">
+                                                    TEST1234 • No Dept •
+                                                    1,000
+                                                </small>
+                                            </label>
+                                        </div>
+                                    </div>
+                                    
+                                    <div class="col-md-6 col-lg-4 mb-2">
+                                        <div class="form-check">
+                                            <input class="form-check-input employee-checkbox" type="checkbox"
+                                                   id="emp_5" name="employee_ids" value="5">
+                                            <label class="form-check-label" for="emp_5">
+                                                <strong>Jude Oko-Oboh</strong>
+                                                <br>
+                                                <small class="text-muted">
+                                                    CR-0010 • Operation •
+                                                    100,000
+                                                </small>
+                                            </label>
+                                        </div>
+                                    </div>
+                                    
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="mt-3">
+                        <button type="submit" class="btn btn-success btn-lg" id="processBtn">
+                            <i class="fas fa-calculator"></i> Process Payroll
+                        </button>
+                        <span id="selectedCount" class="ms-3 text-muted">0 employees selected</span>
+                    </div>
+                
+            </form>
+        </div>
+    </div>
+
+    
+    <div class="card mb-4">
+        <div class="card-header">
+            <h5 class="mb-0">Payroll Preview</h5>
+            <small class="text-muted">Preview of calculated payroll items for the selected pay date/period</small>
+        </div>
+        <div class="card-body">
+            <div class="table-responsive">
+                <table class="table table-sm table-bordered">
+                    <thead class="table-light">
+                        <tr>
+                            <th>Employee ID</th>
+                            <th>Name</th>
+                            <th>Department</th>
+                            <th>Position</th>
+                            <th class="text-end">Basic</th>
+                            <th class="text-end">Days</th>
+                            <th class="text-end">Basic (Prorated)</th>
+                            <th class="text-end">Housing</th>
+                            <th class="text-end">Transport</th>
+                            <th class="text-end">Other Allowances</th>
+                            <th class="text-end">Gross</th>
+                            <th class="text-end">PAYE</th>
+                            <th class="text-end">Pension (Employee 8%)</th>
+                            <th class="text-end">Pension (Employer 10%)</th>
+                            <th class="text-end">NHF</th>
+                            <th class="text-end">NHIS</th>
+                            <th class="text-end">NSITF</th>
+                            <th class="text-end">Loan</th>
+                            <th class="text-end">Other Deds</th>
+                            <th class="text-end">Total Deds</th>
+                            <th class="text-end">Net</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        
+                        <tr>
+                            <td>EMP-NEW-003</td>
+                            <td>Test3 Employee3</td>
+                            <td>None</td>
+                            <td>None</td>
+                            <td class="text-end">₦60,000.00</td>
+                            <td class="text-end">0.0</td>
+                            <td class="text-end">₦60,000.00</td>
+                            <td class="text-end">₦12,000.00</td>
+                            <td class="text-end">₦6,000.00</td>
+                            <td class="text-end">₦0.00</td>
+                            <td class="text-end">₦78,000.00</td>
+                            <td class="text-end">₦7,800.00</td>
+                            <td class="text-end">₦4,800.00</td>
+                            <td class="text-end">₦6,000.00</td>
+                            <td class="text-end">₦1,500.00</td>
+                            <td class="text-end">₦3,000.00</td>
+                            <td class="text-end">₦600.00</td>
+                            <td class="text-end">₦0.00</td>
+                            <td class="text-end">₦0.00</td>
+                            <td class="text-end">₦17,700.00</td>
+                            <td class="text-end">₦60,300.00</td>
+                        </tr>
+                        
+                        <tr>
+                            <td>EMP-NEW-002</td>
+                            <td>Test2 Employee2</td>
+                            <td>None</td>
+                            <td>None</td>
+                            <td class="text-end">₦55,000.00</td>
+                            <td class="text-end">0.0</td>
+                            <td class="text-end">₦55,000.00</td>
+                            <td class="text-end">₦11,000.00</td>
+                            <td class="text-end">₦5,500.00</td>
+                            <td class="text-end">₦0.00</td>
+                            <td class="text-end">₦71,500.00</td>
+                            <td class="text-end">₦7,150.00</td>
+                            <td class="text-end">₦4,400.00</td>
+                            <td class="text-end">₦5,500.00</td>
+                            <td class="text-end">₦1,375.00</td>
+                            <td class="text-end">₦2,750.00</td>
+                            <td class="text-end">₦550.00</td>
+                            <td class="text-end">₦0.00</td>
+                            <td class="text-end">₦0.00</td>
+                            <td class="text-end">₦16,225.00</td>
+                            <td class="text-end">₦55,275.00</td>
+                        </tr>
+                        
+                        <tr>
+                            <td>EMP-NEW-001</td>
+                            <td>Test Employee</td>
+                            <td>None</td>
+                            <td>None</td>
+                            <td class="text-end">₦50,000.00</td>
+                            <td class="text-end">0.0</td>
+                            <td class="text-end">₦50,000.00</td>
+                            <td class="text-end">₦10,000.00</td>
+                            <td class="text-end">₦5,000.00</td>
+                            <td class="text-end">₦0.00</td>
+                            <td class="text-end">₦65,000.00</td>
+                            <td class="text-end">₦6,500.00</td>
+                            <td class="text-end">₦4,000.00</td>
+                            <td class="text-end">₦5,000.00</td>
+                            <td class="text-end">₦1,250.00</td>
+                            <td class="text-end">₦2,500.00</td>
+                            <td class="text-end">₦500.00</td>
+                            <td class="text-end">₦0.00</td>
+                            <td class="text-end">₦0.00</td>
+                            <td class="text-end">₦14,750.00</td>
+                            <td class="text-end">₦50,250.00</td>
+                        </tr>
+                        
+                        <tr>
+                            <td>EMP001</td>
+                            <td>John Doe</td>
+                            <td>Finance</td>
+                            <td>Finance Officer</td>
+                            <td class="text-end">₦50,000.00</td>
+                            <td class="text-end">0.0</td>
+                            <td class="text-end">₦50,000.00</td>
+                            <td class="text-end">₦10,000.00</td>
+                            <td class="text-end">₦5,000.00</td>
+                            <td class="text-end">₦0.00</td>
+                            <td class="text-end">₦65,000.00</td>
+                            <td class="text-end">₦6,500.00</td>
+                            <td class="text-end">₦4,000.00</td>
+                            <td class="text-end">₦5,000.00</td>
+                            <td class="text-end">₦1,250.00</td>
+                            <td class="text-end">₦2,500.00</td>
+                            <td class="text-end">₦500.00</td>
+                            <td class="text-end">₦0.00</td>
+                            <td class="text-end">₦0.00</td>
+                            <td class="text-end">₦14,750.00</td>
+                            <td class="text-end">₦50,250.00</td>
+                        </tr>
+                        
+                        <tr>
+                            <td>CR-002</td>
+                            <td>Ali Mohammed Abdullahi</td>
+                            <td>Program</td>
+                            <td>Head of program</td>
+                            <td class="text-end">₦250,000.00</td>
+                            <td class="text-end">2.0</td>
+                            <td class="text-end">₦16,666.67</td>
+                            <td class="text-end">₦3,333.33</td>
+                            <td class="text-end">₦1,666.67</td>
+                            <td class="text-end">₦0.00</td>
+                            <td class="text-end">₦21,666.67</td>
+                            <td class="text-end">₦2,166.67</td>
+                            <td class="text-end">₦1,333.33</td>
+                            <td class="text-end">₦1,666.67</td>
+                            <td class="text-end">₦416.67</td>
+                            <td class="text-end">₦833.33</td>
+                            <td class="text-end">₦166.67</td>
+                            <td class="text-end">₦0.00</td>
+                            <td class="text-end">₦0.00</td>
+                            <td class="text-end">₦4,916.67</td>
+                            <td class="text-end">₦16,750.00</td>
+                        </tr>
+                        
+                        <tr>
+                            <td>CR-005</td>
+                            <td>Sadique Muhammed</td>
+                            <td>Nutrition</td>
+                            <td>Program</td>
+                            <td class="text-end">₦150,000.00</td>
+                            <td class="text-end">2.0</td>
+                            <td class="text-end">₦10,000.00</td>
+                            <td class="text-end">₦2,000.00</td>
+                            <td class="text-end">₦1,000.00</td>
+                            <td class="text-end">₦0.00</td>
+                            <td class="text-end">₦13,000.00</td>
+                            <td class="text-end">₦1,300.00</td>
+                            <td class="text-end">₦800.00</td>
+                            <td class="text-end">₦1,000.00</td>
+                            <td class="text-end">₦250.00</td>
+                            <td class="text-end">₦500.00</td>
+                            <td class="text-end">₦100.00</td>
+                            <td class="text-end">₦0.00</td>
+                            <td class="text-end">₦0.00</td>
+                            <td class="text-end">₦2,950.00</td>
+                            <td class="text-end">₦10,050.00</td>
+                        </tr>
+                        
+                        <tr>
+                            <td>CR-006</td>
+                            <td>Janada Gadzama</td>
+                            <td>Program</td>
+                            <td>Protection</td>
+                            <td class="text-end">₦100,000.00</td>
+                            <td class="text-end">4.0</td>
+                            <td class="text-end">₦13,333.33</td>
+                            <td class="text-end">₦2,666.67</td>
+                            <td class="text-end">₦1,333.33</td>
+                            <td class="text-end">₦0.00</td>
+                            <td class="text-end">₦17,333.33</td>
+                            <td class="text-end">₦1,733.33</td>
+                            <td class="text-end">₦1,066.67</td>
+                            <td class="text-end">₦1,333.33</td>
+                            <td class="text-end">₦333.33</td>
+                            <td class="text-end">₦666.67</td>
+                            <td class="text-end">₦133.33</td>
+                            <td class="text-end">₦0.00</td>
+                            <td class="text-end">₦0.00</td>
+                            <td class="text-end">₦3,933.33</td>
+                            <td class="text-end">₦13,400.00</td>
+                        </tr>
+                        
+                        <tr>
+                            <td>CR-003</td>
+                            <td>Jude Oko-Oboh</td>
+                            <td>Operation</td>
+                            <td>Finance Officer</td>
+                            <td class="text-end">₦100,000.00</td>
+                            <td class="text-end">5.0</td>
+                            <td class="text-end">₦16,666.67</td>
+                            <td class="text-end">₦3,333.33</td>
+                            <td class="text-end">₦1,666.67</td>
+                            <td class="text-end">₦0.00</td>
+                            <td class="text-end">₦21,666.67</td>
+                            <td class="text-end">₦2,166.67</td>
+                            <td class="text-end">₦1,333.33</td>
+                            <td class="text-end">₦1,666.67</td>
+                            <td class="text-end">₦416.67</td>
+                            <td class="text-end">₦833.33</td>
+                            <td class="text-end">₦166.67</td>
+                            <td class="text-end">₦0.00</td>
+                            <td class="text-end">₦0.00</td>
+                            <td class="text-end">₦4,916.67</td>
+                            <td class="text-end">₦16,750.00</td>
+                        </tr>
+                        
+                        <tr>
+                            <td>TEST12345</td>
+                            <td>Test User</td>
+                            <td>None</td>
+                            <td>None</td>
+                            <td class="text-end">₦1,000.00</td>
+                            <td class="text-end">0.0</td>
+                            <td class="text-end">₦1,000.00</td>
+                            <td class="text-end">₦200.00</td>
+                            <td class="text-end">₦100.00</td>
+                            <td class="text-end">₦0.00</td>
+                            <td class="text-end">₦1,300.00</td>
+                            <td class="text-end">₦130.00</td>
+                            <td class="text-end">₦80.00</td>
+                            <td class="text-end">₦100.00</td>
+                            <td class="text-end">₦25.00</td>
+                            <td class="text-end">₦50.00</td>
+                            <td class="text-end">₦10.00</td>
+                            <td class="text-end">₦0.00</td>
+                            <td class="text-end">₦0.00</td>
+                            <td class="text-end">₦295.00</td>
+                            <td class="text-end">₦1,005.00</td>
+                        </tr>
+                        
+                        <tr>
+                            <td>TEST1234</td>
+                            <td>Test User</td>
+                            <td>None</td>
+                            <td>None</td>
+                            <td class="text-end">₦1,000.00</td>
+                            <td class="text-end">0.0</td>
+                            <td class="text-end">₦1,000.00</td>
+                            <td class="text-end">₦200.00</td>
+                            <td class="text-end">₦100.00</td>
+                            <td class="text-end">₦0.00</td>
+                            <td class="text-end">₦1,300.00</td>
+                            <td class="text-end">₦130.00</td>
+                            <td class="text-end">₦80.00</td>
+                            <td class="text-end">₦100.00</td>
+                            <td class="text-end">₦25.00</td>
+                            <td class="text-end">₦50.00</td>
+                            <td class="text-end">₦10.00</td>
+                            <td class="text-end">₦0.00</td>
+                            <td class="text-end">₦0.00</td>
+                            <td class="text-end">₦295.00</td>
+                            <td class="text-end">₦1,005.00</td>
+                        </tr>
+                        
+                        <tr>
+                            <td>CR-0010</td>
+                            <td>Jude Oko-Oboh</td>
+                            <td>Operation</td>
+                            <td>Finance Officer</td>
+                            <td class="text-end">₦100,000.00</td>
+                            <td class="text-end">0.0</td>
+                            <td class="text-end">₦100,000.00</td>
+                            <td class="text-end">₦20,000.00</td>
+                            <td class="text-end">₦10,000.00</td>
+                            <td class="text-end">₦0.00</td>
+                            <td class="text-end">₦130,000.00</td>
+                            <td class="text-end">₦13,000.00</td>
+                            <td class="text-end">₦8,000.00</td>
+                            <td class="text-end">₦10,000.00</td>
+                            <td class="text-end">₦2,500.00</td>
+                            <td class="text-end">₦5,000.00</td>
+                            <td class="text-end">₦1,000.00</td>
+                            <td class="text-end">₦0.00</td>
+                            <td class="text-end">₦0.00</td>
+                            <td class="text-end">₦29,500.00</td>
+                            <td class="text-end">₦100,500.00</td>
+                        </tr>
+                        
+                    </tbody>
+                    <tfoot class="table-light">
+                        <tr>
+                            <th colspan="10" class="text-end">Totals</th>
+                            <th class="text-end">₦485,766.67</th>
+                            <th class="text-end">₦48,576.67</th>
+                            <th class="text-end">₦29,893.33</th>
+                            <th class="text-end">₦37,366.67</th>
+                            <th class="text-end">₦9,341.67</th>
+                            <th class="text-end">₦18,683.33</th>
+                            <th class="text-end">₦3,736.67</th>
+                            <th class="text-end">₦0.00</th>
+                            <th class="text-end">₦0.00</th>
+                            <th class="text-end">₦110,231.67</th>
+                            <th class="text-end">₦375,535.00</th>
+                        </tr>
+                    </tfoot>
+                </table>
+            </div>
+        </div>
+    </div>
+    
+
+    <!-- Upload Payroll from Excel -->
+    <div class="card mb-4">
+        <div class="card-header">
+            <h5 class="mb-0">Upload Payroll from Excel or CSV</h5>
+        </div>
+        <div class="card-body">
+            <p class="text-muted">Upload a payroll file using the sample template below. Required columns: <strong>Employee ID</strong> and <strong>Basic Salary</strong>. Optional columns may include Department, Position, Days Worked, Bank Name, Bank Sort Code, Account Number, TIN, Pension Fund.</p>
+            <form id="uploadPayrollForm" method="post" action="/process-payroll-upload" enctype="multipart/form-data">
+                <div class="row">
+                    <div class="col-md-4 mb-3">
+                        <label for="upload_payroll_period" class="form-label">Payroll Period *</label>
+                        <input type="text" class="form-control" id="upload_payroll_period" name="payroll_period" placeholder="e.g., January 2024" required>
+                    </div>
+                    <div class="col-md-4 mb-3">
+                        <label for="upload_pay_date" class="form-label">Pay Date *</label>
+                        <input type="date" class="form-control" id="upload_pay_date" name="pay_date" required>
+                    </div>
+                    <div class="col-md-4 mb-3">
+                        <label for="payroll_file" class="form-label">Payroll File *</label>
+                        <input type="file" class="form-control" id="payroll_file" name="payroll_file" accept=".xlsx,.xls,.csv" required>
+                        <small class="text-muted">Upload .xlsx, .xls, or .csv files.</small>
+                    </div>
+                </div>
+                <button type="submit" class="btn btn-primary btn-lg">
+                    <i class="fas fa-file-upload"></i> Upload Payroll
+                </button>
+            </form>
+
+            <div class="mt-4">
+                <h6>Sample upload format</h6>
+                <div class="table-responsive">
+                    <table class="table table-sm table-bordered">
+                        <thead class="table-light">
+                            <tr>
+                                <th>Employee ID</th>
+                                <th>First Name</th>
+                                <th>Last Name</th>
+                                <th>Department</th>
+                                <th>Position</th>
+                                <th>Basic Salary</th>
+                                <th>Days Worked</th>
+                                <th>Bank Name</th>
+                                <th>Bank Sort Code</th>
+                                <th>Account Number</th>
+                                <th>TIN</th>
+                                <th>Pension Fund</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr>
+                                <td>EMP001</td>
+                                <td>John</td>
+                                <td>Doe</td>
+                                <td>Programs</td>
+                                <td>Program Officer</td>
+                                <td>200000</td>
+                                <td>22</td>
+                                <td>UBA</td>
+                                <td>123456</td>
+                                <td>0123456789</td>
+                                <td>1234567890</td>
+                                <td>Stanbic IBTC</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Recent Payroll Runs -->
+    
+    <div class="card">
+        <div class="card-header">
+            <h5 class="mb-0">Recent Payroll Runs</h5>
+        </div>
+        <div class="card-body">
+            <div class="table-responsive">
+                <table class="table table-striped table-hover">
+                    <thead class="table-dark">
+                        <tr>
+                            <th>Period</th>
+                            <th>Status</th>
+                            <th>Employees</th>
+                            <th>Total Gross</th>
+                            <th>Total Net</th>
+                            <th>Pay Date</th>
+                            <th>Processed By</th>
+                            <th>Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        
+                        <tr>
+                            <td>2026-06</td>
+                            <td>
+                                <span class="badge bg-success">
+                                    Paid
+                                </span>
+                            </td>
+                            <td>4</td>
+                            <td>25,454.52</td>
+                            <td>19,909.08</td>
+                            <td>2026-06-30</td>
+                            <td>tester</td>
+                            <td>
+                                <a href="/payroll-run/7" class="btn btn-sm btn-outline-primary">
+                                    <i class="fas fa-eye"></i> View
+                                </a>
+                                
+                            </td>
+                        </tr>
+                        
+                        <tr>
+                            <td>2026-06</td>
+                            <td>
+                                <span class="badge bg-warning">
+                                    Processed
+                                </span>
+                            </td>
+                            <td>4</td>
+                            <td>25,454.52</td>
+                            <td>19,909.08</td>
+                            <td>2026-06-30</td>
+                            <td>tester</td>
+                            <td>
+                                <a href="/payroll-run/6" class="btn btn-sm btn-outline-primary">
+                                    <i class="fas fa-eye"></i> View
+                                </a>
+                                
+                                <button class="btn btn-sm btn-outline-success ms-1" onclick="markAsPaid(6)">
+                                    <i class="fas fa-check"></i> Mark Paid
+                                </button>
+                                
+                            </td>
+                        </tr>
+                        
+                        <tr>
+                            <td>2026-06</td>
+                            <td>
+                                <span class="badge bg-warning">
+                                    Processed
+                                </span>
+                            </td>
+                            <td>1</td>
+                            <td>6,363.63</td>
+                            <td>4,977.27</td>
+                            <td>2026-06-30</td>
+                            <td>tester</td>
+                            <td>
+                                <a href="/payroll-run/5" class="btn btn-sm btn-outline-primary">
+                                    <i class="fas fa-eye"></i> View
+                                </a>
+                                
+                                <button class="btn btn-sm btn-outline-success ms-1" onclick="markAsPaid(5)">
+                                    <i class="fas fa-check"></i> Mark Paid
+                                </button>
+                                
+                            </td>
+                        </tr>
+                        
+                        <tr>
+                            <td>2026-06</td>
+                            <td>
+                                <span class="badge bg-warning">
+                                    Processed
+                                </span>
+                            </td>
+                            <td>4</td>
+                            <td>25,454.52</td>
+                            <td>19,909.08</td>
+                            <td>2026-06-30</td>
+                            <td>tester</td>
+                            <td>
+                                <a href="/payroll-run/4" class="btn btn-sm btn-outline-primary">
+                                    <i class="fas fa-eye"></i> View
+                                </a>
+                                
+                                <button class="btn btn-sm btn-outline-success ms-1" onclick="markAsPaid(4)">
+                                    <i class="fas fa-check"></i> Mark Paid
+                                </button>
+                                
+                            </td>
+                        </tr>
+                        
+                        <tr>
+                            <td>2026-06</td>
+                            <td>
+                                <span class="badge bg-warning">
+                                    Processed
+                                </span>
+                            </td>
+                            <td>4</td>
+                            <td>25,454.52</td>
+                            <td>19,909.08</td>
+                            <td>2026-06-30</td>
+                            <td>tester</td>
+                            <td>
+                                <a href="/payroll-run/3" class="btn btn-sm btn-outline-primary">
+                                    <i class="fas fa-eye"></i> View
+                                </a>
+                                
+                                <button class="btn btn-sm btn-outline-success ms-1" onclick="markAsPaid(3)">
+                                    <i class="fas fa-check"></i> Mark Paid
+                                </button>
+                                
+                            </td>
+                        </tr>
+                        
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+    
+</div>
+
+<script>
+function toggleAllEmployees() {
+    const selectAll = document.getElementById('select_all');
+    const checkboxes = document.querySelectorAll('.employee-checkbox');
+    checkboxes.forEach(cb => cb.checked = selectAll.checked);
+    updateSelectedCount();
+}
+
+function updateSelectedCount() {
+    const checkboxes = document.querySelectorAll('.employee-checkbox:checked');
+    const count = checkboxes.length;
+    document.getElementById('selectedCount').textContent = `${count} employee${count !== 1 ? 's' : ''} selected`;
+
+    // Enable/disable process button
+    document.getElementById('processBtn').disabled = count === 0;
+}
+
+// Add event listeners to checkboxes
+document.querySelectorAll('.employee-checkbox').forEach(cb => {
+    cb.addEventListener('change', updateSelectedCount);
+});
+
+// Initialize count
+updateSelectedCount();
+
+function markAsPaid(runId) {
+    if (confirm('Mark this payroll run as paid? This action cannot be undone.')) {
+        fetch(`/payroll-run/${runId}/mark-paid`, {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json',
+            }
+        }).then(response => {
+            if (response.ok) {
+                location.reload();
+            } else {
+                alert('Failed to mark payroll as paid');
+            }
+        });
+    }
+}
+
+// Auto-generate payroll period
+document.addEventListener('DOMContentLoaded', function() {
+    const now = new Date();
+    const monthNames = ['January', 'February', 'March', 'April', 'May', 'June',
+                       'July', 'August', 'September', 'October', 'November', 'December'];
+    const period = `${monthNames[now.getMonth()]} ${now.getFullYear()}`;
+    const lastDay = new Date(now.getFullYear(), now.getMonth() + 1, 0);
+    const lastDayString = lastDay.toISOString().split('T')[0];
+
+    document.getElementById('payroll_period').value = period;
+    document.getElementById('pay_date').value = lastDayString;
+    document.getElementById('upload_payroll_period').value = period;
+    document.getElementById('upload_pay_date').value = lastDayString;
+});
+</script>
+
+    </div>
+
+    <!-- Bootstrap 5 JS bundle (includes Popper) -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js" integrity="sha384-YvpcrYf0tY3lHB60NNkmXc5s9fDVZLESaAA55NDzOxhy9GkcIdslK1eN7N6jIeHz" crossorigin="anonymous"></script>
+  
+    <!-- Your custom JS -->
+    <script src="/static/script.js"></script>
+</body>
+</html>

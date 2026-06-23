@@ -1,0 +1,32 @@
+{
+  "error_id": "cb207a35",
+  "timestamp": "2026-06-21T17:31:22.761515Z",
+  "context": "GET /payroll-run/7",
+  "client": "Address(host='127.0.0.1', port=52137)",
+  "query_params": {},
+  "headers": {
+    "host": "127.0.0.1:8001",
+    "connection": "keep-alive",
+    "sec-ch-ua": "\"Chromium\";v=\"148\", \"Avast Secure Browser\";v=\"148\", \"Not/A)Brand\";v=\"99\"",
+    "sec-ch-ua-mobile": "?0",
+    "sec-ch-ua-platform": "\"Windows\"",
+    "dnt": "1",
+    "upgrade-insecure-requests": "1",
+    "user-agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/148.0.0.0 Safari/537.36 Avast/148.0.0.0",
+    "accept": "text/html,application/xhtml+xml,application/xml;q=0.9,image/avif,image/webp,image/apng,*/*;q=0.8,application/signed-exchange;v=b3;q=0.7",
+    "sec-fetch-site": "same-origin",
+    "sec-fetch-mode": "navigate",
+    "sec-fetch-user": "?1",
+    "sec-fetch-dest": "document",
+    "referer": "http://127.0.0.1:8001/payroll-processing",
+    "accept-encoding": "gzip, deflate, br, zstd",
+    "accept-language": "en-US,en;q=0.9"
+  },
+  "session_user": {
+    "id": 38,
+    "username": "admin",
+    "email": "admin@ngo.test",
+    "role": "admin",
+    "employee_id": null
+  }
+}

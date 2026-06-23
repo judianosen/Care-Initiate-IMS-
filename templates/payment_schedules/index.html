@@ -39,15 +39,24 @@
 </div>
 
 <script>
+function getQueryParams() {
+  const urlParams = new URLSearchParams(window.location.search);
+  const payroll_month = urlParams.get('payroll_month') || '';
+  const payroll_year = urlParams.get('payroll_year') || '';
+  return { payroll_month, payroll_year };
+}
+
 async function loadSchedule(scheduleKey, containerId){
-  const params = new URLSearchParams({});
+  const q = getQueryParams();
+  const params = new URLSearchParams(q);
   const resp = await fetch(`/payment-schedules/${scheduleKey}?`+params.toString());
   const html = await resp.text();
   document.getElementById(containerId).innerHTML = html;
 }
 
 document.addEventListener('DOMContentLoaded', ()=>{
-  // initial load
+  const q = getQueryParams();
+  // initial load (pass through payroll_month/year if present)
   loadSchedule('net-salary','net-container');
 
   // tab clicks

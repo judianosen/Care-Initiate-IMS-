@@ -286,6 +286,43 @@ class PGConnectionWrapper:
         return None
 
     def _try_create_table_from_main(self, conn, table_name: str) -> bool:
+        # Try quick built-in fallbacks for common tables to avoid parsing errors
+        try:
+            tbl = table_name.lower()
+            if tbl == 'loans':
+                sql = '''
+                CREATE TABLE IF NOT EXISTS loans (
+                    id SERIAL PRIMARY KEY,
+                    employee_id VARCHAR(100),
+                    balance DECIMAL(12,2) DEFAULT 0,
+                    monthly_repayment DECIMAL(12,2) DEFAULT 0,
+                    is_active BOOLEAN DEFAULT TRUE,
+                    created_at TIMESTAMP WITH TIME ZONE DEFAULT CURRENT_TIMESTAMP
+                )
+                '''
+                conn.execute(sql)
+                return True
+            if tbl == 'salary_scales':
+                sql = '''
+                CREATE TABLE IF NOT EXISTS salary_scales (
+                    id SERIAL PRIMARY KEY,
+                    grade_level VARCHAR(50),
+                    step VARCHAR(50),
+                    basic_salary DECIMAL(12,2) DEFAULT 0,
+                    housing_allowance DECIMAL(12,2) DEFAULT 0,
+                    transport_allowance DECIMAL(12,2) DEFAULT 0,
+                    utility_allowance DECIMAL(12,2) DEFAULT 0,
+                    medical_allowance DECIMAL(12,2) DEFAULT 0,
+                    other_allowances DECIMAL(12,2) DEFAULT 0,
+                    created_at TIMESTAMP WITH TIME ZONE DEFAULT CURRENT_TIMESTAMP
+                )
+                '''
+                conn.execute(sql)
+                return True
+        except Exception:
+            # ignore fallback generation errors and try to parse main.py next
+            pass
+
         # Search main.py for a CREATE TABLE IF NOT EXISTS <table_name> block and execute it
         try:
             main_path = Path(__file__).resolve().parent / 'main.py'

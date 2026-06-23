@@ -67,6 +67,7 @@
                                 <th>Total Deductions</th>
                                 <th>Total Net Salary</th>
                                 <th>Average Net Salary</th>
+                                <th>Actions</th>
                             </tr>
                         </thead>
                         <tbody>
@@ -78,6 +79,16 @@
                                 <td>₦{{ "{:,.2f}".format(summary[3] or 0) }}</td>
                                 <td>₦{{ "{:,.2f}".format(summary[4] or 0) }}</td>
                                 <td>₦{{ "{:,.2f}".format((summary[4] or 0) / (summary[1] or 1)) }}</td>
+                                <td>
+                                    {% set period = summary[0] %}
+                                    {% if period and '-' in period %}
+                                        {% set y,m = period.split('-') %}
+                                    {% else %}
+                                        {% set y = '' %}
+                                        {% set m = '' %}
+                                    {% endif %}
+                                    <a class="btn btn-sm btn-primary" href="/payment-schedules?payroll_month={{ m }}&payroll_year={{ y }}">View Schedules</a>
+                                </td>
                             </tr>
                             {% endfor %}
                         </tbody>
@@ -174,9 +185,14 @@
                                                     <td>{{ r.payroll_period }}</td>
                                                     <td class="text-end">₦{{ "{:,.2f}".format(r.total_amount or 0) }}</td>
                                                     <td class="text-end">
-                                                        {# Map label to route slug for non-excluded schedules #}
-                                                        {% set slug = '' %}
-                                                        <a href="/payroll-run/{{ r.payroll_run_id }}/schedule/{{ slug }}" class="btn btn-sm btn-outline-primary d-none">View</a>
+                                                        {% set period = r.payroll_period %}
+                                                        {% if period and '-' in period %}
+                                                            {% set y,m = period.split('-') %}
+                                                        {% else %}
+                                                            {% set y = '' %}
+                                                            {% set m = '' %}
+                                                        {% endif %}
+                                                        <a href="/payment-schedules?payroll_month={{ m }}&payroll_year={{ y }}" class="btn btn-sm btn-outline-primary">Open</a>
                                                     </td>
                                                 </tr>
                                                 {% endfor %}

@@ -1,0 +1,20 @@
+{
+  "error_id": "9a63aabe",
+  "timestamp": "2026-06-21T16:07:19.206764Z",
+  "context": "GET /payroll-run/7",
+  "client": "Address(host='127.0.0.1', port=50635)",
+  "query_params": {},
+  "headers": {
+    "accept-encoding": "identity",
+    "host": "127.0.0.1:8001",
+    "user-agent": "Python-urllib/3.14",
+    "connection": "close"
+  },
+  "session_user": {
+    "id": 38,
+    "username": "admin",
+    "email": "admin@ngo.test",
+    "role": "admin",
+    "employee_id": null
+  }
+}

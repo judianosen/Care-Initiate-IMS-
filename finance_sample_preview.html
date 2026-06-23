@@ -1,0 +1,114 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Finance - Payment Schedules (Sample Preview)</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+</head>
+<body>
+<div class="container py-4">
+  <h1 class="mb-3">Payment Schedules — Sample Preview</h1>
+  <p><strong>Payroll Run:</strong> 2026-06 (sample)</p>
+
+  <ul class="nav nav-tabs" id="schedulesTab" role="tablist">
+    <li class="nav-item" role="presentation"><button class="nav-link active" id="paye-tab" data-bs-toggle="tab" data-bs-target="#paye" type="button" role="tab">PAYE</button></li>
+    <li class="nav-item" role="presentation"><button class="nav-link" id="netpay-tab" data-bs-toggle="tab" data-bs-target="#netpay" type="button" role="tab">Net Pay</button></li>
+    <li class="nav-item" role="presentation"><button class="nav-link" id="nhis-tab" data-bs-toggle="tab" data-bs-target="#nhis" type="button" role="tab">NHIS</button></li>
+    <li class="nav-item" role="presentation"><button class="nav-link" id="nsitf-tab" data-bs-toggle="tab" data-bs-target="#nsitf" type="button" role="tab">NSITF</button></li>
+    <li class="nav-item" role="presentation"><button class="nav-link" id="pension-tab" data-bs-toggle="tab" data-bs-target="#pension" type="button" role="tab">Pension</button></li>
+  </ul>
+
+  <div class="tab-content mt-3" id="schedulesTabContent">
+    <div class="tab-pane fade show active" id="paye" role="tabpanel">
+      <table class="table table-sm table-striped table-bordered">
+        <thead>
+          <tr>
+            <th>Employee ID</th>
+            <th>Name</th>
+            <th>PAYE Amount</th>
+            <th>TIN</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr><td>EMP001</td><td>Alice Johnson</td><td class="text-end">50000.00</td><td>TIN001</td></tr>
+          <tr><td>EMP002</td><td>Bob Smith</td><td class="text-end">30000.00</td><td>TIN002</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="tab-pane fade" id="netpay" role="tabpanel">
+      <table class="table table-sm table-striped table-bordered">
+        <thead>
+          <tr>
+            <th>Employee ID</th>
+            <th>Name</th>
+            <th>Net Pay Amount</th>
+            <th>Bank Name</th>
+            <th>Bank Code</th>
+            <th>Bank Account</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr><td>EMP001</td><td>Alice Johnson</td><td class="text-end">420000.00</td><td>First Bank</td><td>011</td><td>1234567890</td></tr>
+          <tr><td>EMP002</td><td>Bob Smith</td><td class="text-end">252000.00</td><td>GT Bank</td><td>012</td><td>0987654321</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="tab-pane fade" id="nhis" role="tabpanel">
+      <table class="table table-sm table-striped table-bordered">
+        <thead>
+          <tr>
+            <th>Employee ID</th>
+            <th>Name</th>
+            <th>NHIS Amount</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr><td>EMP001</td><td>Alice Johnson</td><td class="text-end">25000.00</td></tr>
+          <tr><td>EMP002</td><td>Bob Smith</td><td class="text-end">15000.00</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="tab-pane fade" id="nsitf" role="tabpanel">
+      <table class="table table-sm table-striped table-bordered">
+        <thead>
+          <tr>
+            <th>Employee ID</th>
+            <th>Name</th>
+            <th>NSITF Amount</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr><td>EMP001</td><td>Alice Johnson</td><td class="text-end">5000.00</td></tr>
+          <tr><td>EMP002</td><td>Bob Smith</td><td class="text-end">3000.00</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="tab-pane fade" id="pension" role="tabpanel">
+      <table class="table table-sm table-striped table-bordered">
+        <thead>
+          <tr>
+            <th>Employee ID</th>
+            <th>Name</th>
+            <th>Pension (Employee 8%)</th>
+            <th>Pension (Employer 10%)</th>
+            <th>PEN Manager</th>
+            <th>PEN (from payroll)</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr><td>EMP001</td><td>Alice Johnson</td><td class="text-end">40000.00</td><td class="text-end">50000.00</td><td>PEN-1001</td><td>PEN1001</td></tr>
+          <tr><td>EMP002</td><td>Bob Smith</td><td class="text-end">24000.00</td><td class="text-end">30000.00</td><td>PEN-2002</td><td>PEN2002</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>

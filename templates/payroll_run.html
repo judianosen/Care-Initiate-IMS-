@@ -80,7 +80,7 @@
             <div class="row">
                 <div class="col-md-6">
                     <p><strong>Pay Date:</strong> {{ payroll_run.pay_date }}</p>
-                    <p><strong>Processed:</strong> {{ payroll_run.created_at[:10] }}</p>
+                    <p><strong>Processed:</strong> {{ payroll_run.created_at.strftime('%Y-%m-%d') if payroll_run.created_at else '' }}</p>
                 </div>
                 <div class="col-md-6">
                     <p><strong>Total Deductions:</strong> {{ "{:,.2f}".format(payroll_run.total_deductions) | format_currency }}</p>
@@ -146,7 +146,7 @@
                             <td class="text-end">{{ "{:,.2f}".format(detail.housing_allowance or 0) | format_currency }}</td>
                             <td class="text-end">{{ "{:,.2f}".format(detail.transportation_allowance or 0) | format_currency }}</td>
                             <td class="text-end">{{ "{:,.2f}".format(detail.total_allowances or 0) | format_currency }}</td>
-                            <td class="text-end">{{ "{:,.2f}".format(detail.gross_salary or 0) | format_currency }}</td>
+                            <td class="text-end">{{ "{:,.2f}".format(detail.gross_pay or 0) | format_currency }}</td>
                             <td class="text-end">{{ "{:,.2f}".format(detail.annual_gross_pay or 0) | format_currency }}</td>
                             <td class="text-end">{{ "{:,.2f}".format(detail.loan or 0) | format_currency }}</td>
                             <td class="text-end">{{ "{:,.2f}".format(detail.pension_employee or 0) | format_currency }}</td>
@@ -173,7 +173,7 @@
                             <th class="text-end">{{ "{:,.2f}".format(payroll_details | sum(attribute='housing_allowance')) | format_currency }}</th>
                             <th class="text-end">{{ "{:,.2f}".format(payroll_details | sum(attribute='transportation_allowance')) | format_currency }}</th>
                             <th class="text-end">{{ "{:,.2f}".format(payroll_details | sum(attribute='total_allowances')) | format_currency }}</th>
-                            <th class="text-end">{{ "{:,.2f}".format(payroll_details | sum(attribute='gross_pay')) | format_currency }}</th>
+                            <th class="text-end">{{ "{:,.2f}".format(payroll_details | {{ payroll_details | sum(attribute='gross_salary') }} | format_currency }}</th>
                             <th class="text-end">{{ "{:,.2f}".format(payroll_details | sum(attribute='annual_gross_pay')) | format_currency }}</th>
                             <th class="text-end">{{ "{:,.2f}".format(payroll_details | sum(attribute='loan')) | format_currency }}</th>
                             <th class="text-end">{{ "{:,.2f}".format(payroll_details | sum(attribute='pension_employee')) | format_currency }}</th>
