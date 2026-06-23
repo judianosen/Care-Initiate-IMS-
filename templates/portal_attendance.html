@@ -128,7 +128,7 @@
                                     {{ leave.status.title() }}
                                 </span>
                             </td>
-                            <td>{{ leave.created_at[:10] if leave.created_at else '—' }}</td>
+                            <td>{{ leave.created_at|format_date }}</td>
                         </tr>
                         {% endfor %}
                     </tbody>

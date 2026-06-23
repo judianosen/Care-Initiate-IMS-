@@ -112,7 +112,7 @@
                                     {{ ts.status.title() }}
                                 </span>
                             </td>
-                            <td>{{ ts.created_at[:10] }}</td>
+                            <td>{{ ts.created_at|format_date }}</td>
                             <td>
                                 {% if ts.status == 'pending' %}
                                 <button class="btn btn-sm btn-success me-1" onclick="approveTimesheet({{ ts.id }})">
