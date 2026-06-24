@@ -1,0 +1,13 @@
+{
+  "error_id": "6fa5ff8b",
+  "timestamp": "2026-06-23T21:12:32.190880Z",
+  "context": "GET /payroll-run/30",
+  "client": "Address(host='127.0.0.1', port=51220)",
+  "query_params": {},
+  "headers": {
+    "host": "127.0.0.1:8001",
+    "user-agent": "curl/8.0.1",
+    "accept": "*/*"
+  },
+  "session_user": null
+}

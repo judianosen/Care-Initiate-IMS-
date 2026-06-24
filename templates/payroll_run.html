@@ -78,9 +78,9 @@
             <hr>
 
             <div class="row">
-                <div class="col-md-6">
+                    <div class="col-md-6">
                     <p><strong>Pay Date:</strong> {{ payroll_run.pay_date }}</p>
-                    <p><strong>Processed:</strong> {{ payroll_run.created_at.strftime('%Y-%m-%d') if payroll_run.created_at else '' }}</p>
+                    payroll_run.created_date = payroll_run.created_at.strftime("%Y-%m-%d")
                 </div>
                 <div class="col-md-6">
                     <p><strong>Total Deductions:</strong> {{ "{:,.2f}".format(payroll_run.total_deductions) | format_currency }}</p>
@@ -142,7 +142,7 @@
                             <td>{{ detail.actual_end_date_of_contract or '—' }}</td>
                             <td class="text-end">{{ "{:,.2f}".format(detail.basic_salary or 0) | format_currency }}</td>
                             <td class="text-end">{{ "{:,.2f}".format(detail.days_worked or 0) }}</td>
-                            <td class="text-end">{{ "{:,.2f}".format(detail.basic_salary_current_month or 0) | format_currency }}</td>
+                            <td class="text-end">{{ "{:,.2f}".format(detail.basic_salary or 0) | format_currency }}</td>
                             <td class="text-end">{{ "{:,.2f}".format(detail.housing_allowance or 0) | format_currency }}</td>
                             <td class="text-end">{{ "{:,.2f}".format(detail.transportation_allowance or 0) | format_currency }}</td>
                             <td class="text-end">{{ "{:,.2f}".format(detail.total_allowances or 0) | format_currency }}</td>
@@ -169,11 +169,11 @@
                     <tfoot class="table-dark">
                         <tr>
                             <th colspan="9">TOTALS</th>
-                            <th class="text-end">{{ "{:,.2f}".format(payroll_details | sum(attribute='basic_salary_current_month')) | format_currency }}</th>
+                            <th class="text-end">{{ "{:,.2f}".format(payroll_details | sum(attribute='basic_salary')) | format_currency }}</th>
                             <th class="text-end">{{ "{:,.2f}".format(payroll_details | sum(attribute='housing_allowance')) | format_currency }}</th>
                             <th class="text-end">{{ "{:,.2f}".format(payroll_details | sum(attribute='transportation_allowance')) | format_currency }}</th>
                             <th class="text-end">{{ "{:,.2f}".format(payroll_details | sum(attribute='total_allowances')) | format_currency }}</th>
-                            <th class="text-end">{{ "{:,.2f}".format(payroll_details | {{ payroll_details | sum(attribute='gross_salary') }} | format_currency }}</th>
+                            <th class="text-end">{{ "{:,.2f}".format(payroll_details | sum(attribute='gross_salary')) | format_currency }}</th>
                             <th class="text-end">{{ "{:,.2f}".format(payroll_details | sum(attribute='annual_gross_pay')) | format_currency }}</th>
                             <th class="text-end">{{ "{:,.2f}".format(payroll_details | sum(attribute='loan')) | format_currency }}</th>
                             <th class="text-end">{{ "{:,.2f}".format(payroll_details | sum(attribute='pension_employee')) | format_currency }}</th>
@@ -224,7 +224,7 @@ function exportToCSV() {
     const link = document.createElement('a');
     const url = URL.createObjectURL(blob);
     link.setAttribute('href', url);
-    link.setAttribute('download', `payroll_${{ payroll_run.payroll_period | replace(' ', '_') }}.csv`);
+    link.setAttribute('download', 'payroll_{{ payroll_run.payroll_period | replace(" ", "_") }}.csv');
     link.style.visibility = 'hidden';
     document.body.appendChild(link);
     link.click();

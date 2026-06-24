@@ -739,9 +739,12 @@ def finance_schedules_debug_populate():
     try:
         # delegate to helper so CLI and HTTP route share logic
         created = create_sample_payroll_run()
-        return JSONResponse({'created': True, 'run_id': created})
+        if created:
+            return JSONResponse({'created': True, 'run_id': created})
+        else:
+            return JSONResponse({'created': False, 'error': 'Failed to create payroll run'}, status_code=500)
     except Exception as e:
-        return JSONResponse({'created': False, 'error': str(e)})
+        return JSONResponse({'created': False, 'error': str(e)}, status_code=500)
 
 
 def create_sample_payroll_run():
@@ -2489,6 +2492,53 @@ def create_payroll_run_from_records(payroll_period: str, pay_date: str, payroll_
     except Exception:
         pass
 
+
+def zero_fields_for_zero_days(record: dict) -> dict:
+    """If the provided payroll record indicates zero timesheet days,
+    force key monetary fields to 0.0 and return the record.
+
+    Keys checked for days: timesheet_days, days, days_worked, approved_days, worked_days
+    Fields zeroed: net_salary, net_pay, total_deductions, gross_salary, gross_pay,
+                  total_allowances, total_allowance, allowances_total, housing_allowance,
+                  transportation_allowance
+    """
+    try:
+        timesheet_day_keys = ('timesheet_days', 'days', 'days_worked', 'approved_days', 'worked_days')
+        days_val = None
+        for _k in timesheet_day_keys:
+            if _k in record:
+                v = record.get(_k)
+                if v is None:
+                    continue
+                try:
+                    days_val = float(v)
+                except Exception:
+                    try:
+                        days_val = float(str(v).strip())
+                    except Exception:
+                        days_val = None
+                break
+
+        if days_val is not None and days_val == 0:
+            zero_fields = [
+                'net_salary', 'net_pay', 'total_deductions',
+                'gross_salary', 'gross_pay',
+                'total_allowances', 'total_allowance', 'allowances_total',
+                'housing_allowance', 'transportation_allowance',
+            ]
+            for fk in zero_fields:
+                if fk in record:
+                    try:
+                        record[fk] = 0.0
+                    except Exception:
+                        try:
+                            record[fk] = float(0)
+                        except Exception:
+                            record[fk] = 0
+    except Exception:
+        pass
+    return record
+
     # Allow creating an empty payroll run (no detail rows) for cases where all employees
     # were skipped (e.g., no approved timesheets). This will create a run with zero
     # totals and zero employees rather than raising an error.
@@ -2541,16 +2591,33 @@ def create_payroll_run_from_records(payroll_period: str, pay_date: str, payroll_
                     with conn.cursor() as cur2:
                         # Try Postgres-style params first
                         try:
+                            # Use the exact column name inserted above: processed_by_name
                             cur2.execute(
-                                "SELECT id FROM payroll_runs WHERE payroll_period = %s AND pay_date = %s AND processed_by = %s ORDER BY id DESC LIMIT 1",
+                                "SELECT id FROM payroll_runs WHERE payroll_period = %s AND pay_date = %s AND processed_by_name = %s ORDER BY id DESC LIMIT 1",
                                 (payroll_period, pay_date, processed_by)
                             )
                         except Exception:
-                            # Fallback to SQLite param style
-                            cur2.execute(
-                                "SELECT id FROM payroll_runs WHERE payroll_period = ? AND pay_date = ? AND processed_by = ? ORDER BY id DESC LIMIT 1",
-                                (payroll_period, pay_date, processed_by)
-                            )
+                            # Fallback to SQLite param style and correct column name
+                            try:
+                                cur2.execute(
+                                    "SELECT id FROM payroll_runs WHERE payroll_period = ? AND pay_date = ? AND processed_by_name = ? ORDER BY id DESC LIMIT 1",
+                                    (payroll_period, pay_date, processed_by)
+                                )
+                            except Exception:
+                                # As a final defensive fallback try matching by payroll_period and pay_date only
+                                try:
+                                    cur2.execute(
+                                        "SELECT id FROM payroll_runs WHERE payroll_period = %s AND pay_date = %s ORDER BY id DESC LIMIT 1",
+                                        (payroll_period, pay_date)
+                                    )
+                                except Exception:
+                                    try:
+                                        cur2.execute(
+                                            "SELECT id FROM payroll_runs WHERE payroll_period = ? AND pay_date = ? ORDER BY id DESC LIMIT 1",
+                                            (payroll_period, pay_date)
+                                        )
+                                    except Exception:
+                                        raise
                         r = cur2.fetchone()
                         if r:
                             payroll_run_id = r["id"] if isinstance(r, dict) and "id" in r else (r[0] if len(r) > 0 else None)
@@ -2965,6 +3032,11 @@ def create_payroll_run_from_records(payroll_period: str, pay_date: str, payroll_
 
             except Exception:
                 numeric_for_insert = None
+
+            try:
+                zero_fields_for_zero_days(record)
+            except Exception:
+                pass
 
             # Prefer an explicit `employee_db_id` supplied in the record; otherwise
             # use the numeric_for_insert computed above, then fall back to the original identifier.
@@ -9863,7 +9935,19 @@ async def process_payroll(request: Request):
 
     try:
         payroll_run_id = process_payroll_run_automated(payroll_period, pay_date, run_employee_ids, processed_by)
-        return RedirectResponse(f"/payroll-run/{payroll_run_id}", status_code=303)
+        if payroll_run_id:
+            return RedirectResponse(f"/payroll-run/{payroll_run_id}", status_code=303)
+        else:
+            employees = get_employees()
+            recent_runs = get_payroll_runs()[:5]
+            return templates.TemplateResponse("payroll_processing.html",
+                {
+                    "request": request,
+                    "employees": employees,
+                    "recent_runs": recent_runs,
+                    "error": "Failed to create payroll run."
+                }
+            )
     except ValueError as ve:
         # Validation errors from the automated processor — show on the processing page
         employees = get_employees()
@@ -9972,7 +10056,19 @@ async def process_payroll_upload(
     processed_by = current_user["id"] if current_user and current_user.get("id") else None
     payroll_run_id = create_payroll_run_from_records(payroll_period, pay_date, payroll_details_records, processed_by)
 
-    return RedirectResponse(f"/payroll-run/{payroll_run_id}", status_code=303)
+    if payroll_run_id:
+        return RedirectResponse(f"/payroll-run/{payroll_run_id}", status_code=303)
+    else:
+        employees = get_employees()
+        recent_runs = get_payroll_runs()[:5]
+        return templates.TemplateResponse("payroll_processing.html",
+            {
+                "request": request,
+                "employees": employees,
+                "recent_runs": recent_runs,
+                "error": "Failed to create payroll run."
+            }
+        )
 
 
 @app.get("/payroll-run/{run_id}", response_class=HTMLResponse)
@@ -10636,6 +10732,8 @@ def admin_create_sample_payroll(request: Request,
 
     # create schedules and transactions for the run
     try:
+        if not run_id:
+            return JSONResponse({"success": False, "error": "Failed to create payroll run"}, status_code=500)
         create_schedules_and_transactions_for_run(run_id)
     except Exception as e:
         # log but continue
